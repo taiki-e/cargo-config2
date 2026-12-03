@@ -4,220 +4,186 @@
 // It is not intended for manual editing.
 
 #![cfg_attr(rustfmt, rustfmt::skip)]
-test_helper::assert_value!(
-    crate ::de::Config : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
-);
-test_helper::assert_value!(
+#[allow(unused_imports)]
+use test_helper::{
+    assert_value, marker::{NotRefUnwindSafe, NotSend, NotSync, NotUnpin, NotUnwindSafe},
+};
+assert_value!(crate ::de::Config : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
+assert_value!(
     crate ::de::BuildConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::de::TargetConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
-    crate ::de::DocConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
-);
-test_helper::assert_value!(
+assert_value!(crate ::de::DocConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
+assert_value!(
     crate ::de::EnvConfigValue : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::de::FutureIncompatReportConfig : Send & Sync & Unpin & UnwindSafe &
     RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::de::CargoNewConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::de::VersionControlSoftware : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
-    crate ::de::HttpConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
-);
-test_helper::assert_value!(
-    crate ::de::NetConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
-);
-test_helper::assert_value!(
+assert_value!(crate ::de::HttpConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
+assert_value!(crate ::de::NetConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
+assert_value!(
     crate ::de::RegistriesConfigValue : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::de::RegistriesProtocol : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::de::RegistryConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::de::SourceConfigValue : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::de::GlobalCredentialProviders : Send & Sync & Unpin & UnwindSafe &
     RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::de::CredentialProvider : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::de::CredentialProviderKind : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
-    crate ::de::TermConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
-);
-test_helper::assert_value!(
+assert_value!(crate ::de::TermConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
+assert_value!(
     crate ::de::TermProgress : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
-    crate ::de::Color : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
-);
-test_helper::assert_value!(
-    crate ::de::When : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
-);
-test_helper::assert_value!(
-    crate ::de::Frequency : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
-);
-test_helper::assert_value!(
-    crate ::de::Flags : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
-);
-test_helper::assert_value!(
+assert_value!(crate ::de::Color : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
+assert_value!(crate ::de::When : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
+assert_value!(crate ::de::Frequency : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
+assert_value!(crate ::de::Flags : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
+assert_value!(
     crate ::de::ConfigRelativePath : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::de::PathAndArgs : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
-    crate ::de::StringList : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
-);
-test_helper::assert_value!(
+assert_value!(crate ::de::StringList : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
+assert_value!(
     crate ::de::StringOrArray : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::easy::Config : Send & ! Sync & Unpin & UnwindSafe & ! RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::easy::BuildConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::easy::TargetConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::easy::DocConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::easy::EnvConfigValue : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::easy::FutureIncompatReportConfig : Send & Sync & Unpin & UnwindSafe &
     RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::easy::CargoNewConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::easy::HttpConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::easy::NetConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::easy::RegistriesConfigValue : Send & Sync & Unpin & UnwindSafe &
     RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::easy::RegistryConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::easy::SourceConfigValue : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::easy::GlobalCredentialProviders : Send & Sync & Unpin & UnwindSafe &
     RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::easy::CredentialProvider : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::easy::TermConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::easy::TermProgressConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
-    crate ::easy::Flags : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
-);
-test_helper::assert_value!(
+assert_value!(crate ::easy::Flags : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
+assert_value!(
     crate ::easy::PathAndArgs : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::easy::StringList : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::error::Error : Send & Sync & Unpin & ! UnwindSafe & ! RefUnwindSafe
 );
-test_helper::assert_value!(
-    crate ::cfg::TargetAbi : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
-);
-test_helper::assert_value!(
+assert_value!(crate ::cfg::TargetAbi : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
+assert_value!(
     crate ::cfg::TargetArch : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::cfg::TargetEndian : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
-    crate ::cfg::TargetEnv : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
-);
-test_helper::assert_value!(
+assert_value!(crate ::cfg::TargetEnv : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
+assert_value!(
     crate ::cfg::TargetFamily : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::cfg::TargetHasAtomic : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
-    crate ::cfg::TargetOs : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
-);
-test_helper::assert_value!(
+assert_value!(crate ::cfg::TargetOs : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
+assert_value!(
     crate ::cfg::TargetPointerWidth : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::cfg::TargetVendor : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::resolve::ResolveOptions : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::resolve::ResolveContext : Send & ! Sync & Unpin & UnwindSafe & !
     RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::resolve::TargetTripleRef < '_ > : Send & Sync & Unpin & UnwindSafe &
     RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::resolve::TargetTriple : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::resolve::RustcVersion : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::resolve::CargoVersion : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::value::Value < () > : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
-    crate ::value::Value < test_helper::marker::NotSend > : ! Send & Sync
-);
-test_helper::assert_value!(
-    crate ::value::Value < test_helper::marker::NotSync > : ! Sync & Send
-);
-test_helper::assert_value!(
-    crate ::value::Value < test_helper::marker::NotUnpin > : ! Unpin
-);
-test_helper::assert_value!(
-    crate ::value::Value < test_helper::marker::NotUnwindSafe > : ! UnwindSafe
-);
-test_helper::assert_value!(
-    crate ::value::Value < test_helper::marker::NotRefUnwindSafe > : ! RefUnwindSafe
-);
-test_helper::assert_value!(
+assert_value!(crate ::value::Value < NotSend > : ! Send & Sync);
+assert_value!(crate ::value::Value < NotSync > : ! Sync & Send);
+assert_value!(crate ::value::Value < NotUnpin > : ! Unpin);
+assert_value!(crate ::value::Value < NotUnwindSafe > : ! UnwindSafe);
+assert_value!(crate ::value::Value < NotRefUnwindSafe > : ! RefUnwindSafe);
+assert_value!(
     crate ::value::Definition : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
-test_helper::assert_value!(
+assert_value!(
     crate ::walk::Walk < '_ > : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
