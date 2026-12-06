@@ -17,11 +17,6 @@ use crate::{
     value::{Definition, Value},
 };
 
-pub(crate) trait ApplyEnv {
-    /// Applies configuration environment variables.
-    fn apply_env(&mut self, cx: &ResolveContext) -> Result<()>;
-}
-
 impl Config {
     /// Applies configuration environment variables.
     ///
@@ -125,6 +120,7 @@ impl Config {
         self.build.apply_env(cx)?;
         self.doc.apply_env(cx)?;
         self.future_incompat_report.apply_env(cx)?;
+        self.cargo_new.apply_env(cx)?;
         self.http.apply_env(cx)?;
         self.net.apply_env(cx)?;
         self.registry.apply_env(cx)?;
@@ -133,7 +129,7 @@ impl Config {
     }
 }
 
-impl ApplyEnv for BuildConfig {
+impl BuildConfig {
     fn apply_env(&mut self, cx: &ResolveContext) -> Result<()> {
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#buildjobs
         if let Some(jobs) = cx.env_parse("CARGO_BUILD_JOBS")? {
@@ -283,7 +279,7 @@ impl ApplyEnv for BuildConfig {
     }
 }
 
-impl ApplyEnv for DocConfig {
+impl DocConfig {
     fn apply_env(&mut self, cx: &ResolveContext) -> Result<()> {
         // https://github.com/rust-lang/cargo/blob/0.100.0/src/util/open.rs
         if let Some(browser) = cx.env("CARGO_DOC_BROWSER")? {
@@ -296,7 +292,7 @@ impl ApplyEnv for DocConfig {
     }
 }
 
-impl ApplyEnv for FutureIncompatReportConfig {
+impl FutureIncompatReportConfig {
     fn apply_env(&mut self, cx: &ResolveContext) -> Result<()> {
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#future-incompat-reportfrequency
         if let Some(frequency) = cx.env_parse("CARGO_FUTURE_INCOMPAT_REPORT_FREQUENCY")? {
@@ -306,7 +302,7 @@ impl ApplyEnv for FutureIncompatReportConfig {
     }
 }
 
-impl ApplyEnv for CargoNewConfig {
+impl CargoNewConfig {
     fn apply_env(&mut self, cx: &ResolveContext) -> Result<()> {
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#cargo-newvcs
         if let Some(vcs) = cx.env_parse("CARGO_CARGO_NEW_VCS")? {
@@ -316,7 +312,7 @@ impl ApplyEnv for CargoNewConfig {
     }
 }
 
-impl ApplyEnv for HttpConfig {
+impl HttpConfig {
     fn apply_env(&mut self, cx: &ResolveContext) -> Result<()> {
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#httpdebug
         if let Some(debug) = cx.env_parse("CARGO_HTTP_DEBUG")? {
@@ -360,7 +356,7 @@ impl ApplyEnv for HttpConfig {
     }
 }
 
-impl ApplyEnv for NetConfig {
+impl NetConfig {
     fn apply_env(&mut self, cx: &ResolveContext) -> Result<()> {
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#netretry
         if let Some(retry) = cx.env_parse("CARGO_NET_RETRY")? {
@@ -378,7 +374,7 @@ impl ApplyEnv for NetConfig {
     }
 }
 
-impl ApplyEnv for RegistryConfig {
+impl RegistryConfig {
     fn apply_env(&mut self, cx: &ResolveContext) -> Result<()> {
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#registrydefault
         if let Some(default) = cx.env("CARGO_REGISTRY_DEFAULT")? {
@@ -408,7 +404,7 @@ impl ApplyEnv for RegistryConfig {
     }
 }
 
-impl ApplyEnv for TermConfig {
+impl TermConfig {
     fn apply_env(&mut self, cx: &ResolveContext) -> Result<()> {
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#termquiet
         if let Some(quiet) = cx.env_parse("CARGO_TERM_QUIET")? {
@@ -427,7 +423,7 @@ impl ApplyEnv for TermConfig {
     }
 }
 
-impl ApplyEnv for TermProgress {
+impl TermProgress {
     fn apply_env(&mut self, cx: &ResolveContext) -> Result<()> {
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#termprogresswhen
         if let Some(when) = cx.env_parse("CARGO_TERM_PROGRESS_WHEN")? {
@@ -445,7 +441,6 @@ impl ApplyEnv for TermProgress {
 mod tests {
     use alloc::borrow::ToOwned as _;
 
-    use super::ApplyEnv as _;
     use crate::{ResolveOptions, value::Value};
 
     #[test]
