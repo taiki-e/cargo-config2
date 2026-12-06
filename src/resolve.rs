@@ -107,7 +107,10 @@ impl ResolveOptions {
         let mut env = HashMap::default();
         for (k, v) in vars {
             if let Ok(k) = k.into().into_string() {
-                if k.starts_with("CARGO") || k.starts_with("RUST") || k == "BROWSER" {
+                if k.starts_with("CARGO")
+                    || k.starts_with("RUST")
+                    || matches!(k.as_str(), "BROWSER" | "HTTP_TIMEOUT")
+                {
                     env.insert(k, v.into());
                 }
             }

@@ -908,6 +908,7 @@ pub struct HttpConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#httptimeout)
     #[serde(skip_serializing_if = "Option::is_none")]
+    // TODO(semver): Use u64
     pub timeout: Option<u32>,
     /// Path to a Certificate Authority (CA) bundle file, used to verify TLS certificates.
     /// If not specified, Cargo attempts to use the system certificates.
