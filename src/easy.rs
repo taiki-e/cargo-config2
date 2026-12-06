@@ -218,6 +218,9 @@ impl Config {
         })
     }
 
+    // -------------------------------------------------------------------------
+    // The `[build]` table.
+
     /// Selects target triples to build.
     ///
     /// The targets returned are based on the order of priority in which cargo
@@ -364,6 +367,50 @@ impl Config {
         Ok(target)
     }
 
+    // -------------------------------------------------------------------------
+    // The `[target]` table
+
+    /// Returns the resolved `[target]` table for the given target.
+    pub fn target<'a, T: Into<TargetTripleRef<'a>>>(&self, target: T) -> Result<TargetConfig> {
+        let target = self.resolve_target(target.into())?;
+        self.init_target_config(&target)?;
+        Ok(self.target.borrow()[target.cli_target()].clone())
+    }
+
+    /// Returns the resolved linker path for the given target.
+    pub fn linker<'a, T: Into<TargetTripleRef<'a>>>(&self, target: T) -> Result<Option<PathBuf>> {
+        let target = self.resolve_target(target.into())?;
+        self.init_target_config(&target)?;
+        Ok(self.target.borrow()[target.cli_target()].linker.clone())
+    }
+
+    /// Returns the resolved runner path and args for the given target.
+    pub fn runner<'a, T: Into<TargetTripleRef<'a>>>(
+        &self,
+        target: T,
+    ) -> Result<Option<PathAndArgs>> {
+        let target = self.resolve_target(target.into())?;
+        self.init_target_config(&target)?;
+        Ok(self.target.borrow()[target.cli_target()].runner.clone())
+    }
+
+    /// Returns the resolved rustflags for the given target.
+    pub fn rustflags<'a, T: Into<TargetTripleRef<'a>>>(&self, target: T) -> Result<Option<Flags>> {
+        let target = self.resolve_target(target.into())?;
+        self.init_target_config(&target)?;
+        Ok(self.target.borrow()[target.cli_target()].rustflags.clone())
+    }
+
+    /// Returns the resolved rustdocflags for the given target.
+    pub fn rustdocflags<'a, T: Into<TargetTripleRef<'a>>>(
+        &self,
+        target: T,
+    ) -> Result<Option<Flags>> {
+        let target = self.resolve_target(target.into())?;
+        self.init_target_config(&target)?;
+        Ok(self.target.borrow()[target.cli_target()].rustdocflags.clone())
+    }
+
     fn init_target_config(&self, target: &TargetTripleRef<'_>) -> Result<()> {
         let mut target_configs = self.target.borrow_mut();
         if !target_configs.contains_key(target.cli_target()) {
@@ -385,42 +432,12 @@ impl Config {
         }
         Ok(())
     }
-    /// Returns the resolved `[target]` table for the given target.
-    pub fn target<'a, T: Into<TargetTripleRef<'a>>>(&self, target: T) -> Result<TargetConfig> {
-        let target = self.resolve_target(target.into())?;
-        self.init_target_config(&target)?;
-        Ok(self.target.borrow()[target.cli_target()].clone())
-    }
-    /// Returns the resolved linker path for the given target.
-    pub fn linker<'a, T: Into<TargetTripleRef<'a>>>(&self, target: T) -> Result<Option<PathBuf>> {
-        let target = self.resolve_target(target.into())?;
-        self.init_target_config(&target)?;
-        Ok(self.target.borrow()[target.cli_target()].linker.clone())
-    }
-    /// Returns the resolved runner path and args for the given target.
-    pub fn runner<'a, T: Into<TargetTripleRef<'a>>>(
-        &self,
-        target: T,
-    ) -> Result<Option<PathAndArgs>> {
-        let target = self.resolve_target(target.into())?;
-        self.init_target_config(&target)?;
-        Ok(self.target.borrow()[target.cli_target()].runner.clone())
-    }
-    /// Returns the resolved rustflags for the given target.
-    pub fn rustflags<'a, T: Into<TargetTripleRef<'a>>>(&self, target: T) -> Result<Option<Flags>> {
-        let target = self.resolve_target(target.into())?;
-        self.init_target_config(&target)?;
-        Ok(self.target.borrow()[target.cli_target()].rustflags.clone())
-    }
-    /// Returns the resolved rustdocflags for the given target.
-    pub fn rustdocflags<'a, T: Into<TargetTripleRef<'a>>>(
-        &self,
-        target: T,
-    ) -> Result<Option<Flags>> {
-        let target = self.resolve_target(target.into())?;
-        self.init_target_config(&target)?;
-        Ok(self.target.borrow()[target.cli_target()].rustdocflags.clone())
-    }
+
+    // -------------------------------------------------------------------------
+    // ResolveContext
+
+    // TODO: cargo_home/caller_env
+
     /// Returns the value(s) of the given cfg for the given target.
     ///
     /// # Examples
@@ -501,6 +518,7 @@ impl Config {
     pub fn rustc(&self) -> &PathAndArgs {
         self.cx.rustc(&self.build)
     }
+
     /// Returns the path to `cargo`.
     ///
     /// The returned path is the value of the `CARGO` environment variable if it is set. Otherwise, "cargo".
@@ -509,10 +527,12 @@ impl Config {
     pub fn cargo(&self) -> &OsStr {
         &self.cx.cargo
     }
+
     /// Returns the host triple.
     pub fn host_triple(&self) -> Result<&str> {
         self.cx.host_triple(&self.build)
     }
+
     /// Returns the version of the [current rustc](Self::rustc).
     ///
     /// The result is usually the same as [`cargo_version`](Self::cargo_version),
@@ -530,6 +550,7 @@ impl Config {
     pub fn rustc_version(&self) -> Result<RustcVersion> {
         self.cx.rustc_version(&self.build)
     }
+
     /// Returns the version of the [current cargo](Self::cargo).
     ///
     /// See also [`rustc_version`](Self::rustc_version).
