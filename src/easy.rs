@@ -23,7 +23,7 @@ use crate::{
         self, Color, Frequency, RegistriesProtocol, VersionControlSoftware, When, split_encoded,
         split_space_separated,
     },
-    error::{Context as _, Result},
+    error::Result,
     process::ProcessBuilder,
     resolve::{
         CargoVersion, ResolveContext, ResolveOptions, RustcVersion, TargetTriple,
@@ -142,21 +142,22 @@ fn ref_cell_bree_map_is_empty<K, V>(map: &RefCell<BTreeMap<K, V>>) -> bool {
 impl Config {
     /// Reads config files hierarchically from the current directory and merges them.
     pub fn load() -> Result<Self> {
-        Self::load_with_cwd(std::env::current_dir().context("failed to get current directory")?)
+        Self::_load_with_options(ResolveOptions::default())
     }
 
     /// Reads config files hierarchically from the given directory and merges them.
     pub fn load_with_cwd<P: AsRef<Path>>(cwd: P) -> Result<Self> {
-        let cwd = cwd.as_ref();
-        Self::load_with_options(cwd, ResolveOptions::default())
+        Self::_load_with_options(ResolveOptions::default().current_dir(cwd.as_ref()))
     }
 
-    /// Reads config files hierarchically from the given directory and merges them.
+    /// Reads config files hierarchically with the given options and merges them.
+    // TODO(semver): remove cwd arg
     pub fn load_with_options<P: AsRef<Path>>(cwd: P, options: ResolveOptions) -> Result<Self> {
-        let cwd = cwd.as_ref();
-        let cx = options.into_context(cwd.to_owned());
-
-        let de = de::Config::_load_with_options(&cx.current_dir, cx.cargo_home(cwd))?;
+        Self::_load_with_options(options.current_dir(cwd.as_ref()))
+    }
+    fn _load_with_options(options: ResolveOptions) -> Result<Self> {
+        let cx = options.into_context()?;
+        let de = de::Config::_load_with_options(&cx.current_dir, cx.cargo_home(&cx.current_dir))?;
         Self::from_unresolved(de, cx)
     }
 

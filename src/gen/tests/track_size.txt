@@ -54,7 +54,7 @@ cargo_config2::cfg::TargetHasAtomic: 24
 cargo_config2::cfg::TargetOs: 24
 cargo_config2::cfg::TargetPointerWidth: 24
 cargo_config2::cfg::TargetVendor: 24
-cargo_config2::resolve::ResolveOptions: 160
+cargo_config2::resolve::ResolveOptions: 184
 cargo_config2::resolve::ResolveContext: 280
 cargo_config2::resolve::TargetTripleRef<'_>: 48
 cargo_config2::resolve::RustcVersion: 20

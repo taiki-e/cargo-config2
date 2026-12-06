@@ -48,6 +48,7 @@ pub struct ResolveOptions {
     #[allow(clippy::option_option)]
     cargo_home: Option<Option<PathBuf>>,
     host_triple: Option<Box<str>>,
+    current_dir: Option<PathBuf>,
 }
 
 impl ResolveOptions {
@@ -118,9 +119,18 @@ impl ResolveOptions {
         self.env = Some(env);
         self
     }
+    /// Sets the directory that this config will be loaded at.
+    ///
+    /// # Default value
+    ///
+    /// [`std::env::current_dir`]
+    pub(crate) fn current_dir<P: Into<PathBuf>>(mut self, current_dir: P) -> Self {
+        self.current_dir = Some(current_dir.into());
+        self
+    }
 
     #[doc(hidden)] // Not public API.
-    pub fn into_context(mut self, current_dir: PathBuf) -> ResolveContext {
+    pub fn into_context(mut self) -> Result<ResolveContext> {
         if self.env.is_none() {
             self = self.env(std::env::vars_os());
         }
@@ -141,8 +151,12 @@ impl ResolveOptions {
             Some(host_triple) => OnceCell::from(host_triple),
             None => OnceCell::new(),
         };
+        let current_dir = match self.current_dir {
+            Some(current_dir) => current_dir,
+            None => std::env::current_dir().context("failed to get current directory")?,
+        };
 
-        ResolveContext {
+        Ok(ResolveContext {
             env,
             rustc,
             cargo,
@@ -152,7 +166,7 @@ impl ResolveOptions {
             cargo_version: OnceCell::new(),
             cfg: RefCell::default(),
             current_dir,
-        }
+        })
     }
 }
 
@@ -978,16 +992,13 @@ mod tests {
             ("CARGO_TERM_PROGRESS_WIDTH", "100"),
         ];
         let mut config = crate::de::Config::default();
-        let cx =
-            &ResolveOptions::default().env(env_list).into_context(std::env::current_dir().unwrap());
+        let cx = &ResolveOptions::default().env(env_list).into_context().unwrap();
         config.apply_env(cx).unwrap();
 
         // ResolveOptions::env attempts to avoid pushing unrelated envs.
         let mut env_list = env_list.to_vec();
         env_list.push(("A", "B"));
-        let cx = &ResolveOptions::default()
-            .env(env_list.iter().copied())
-            .into_context(std::env::current_dir().unwrap());
+        let cx = &ResolveOptions::default().env(env_list.iter().copied()).into_context().unwrap();
         for (k, v) in env_list {
             if k == "A" {
                 assert!(!cx.env.contains_key(k));
@@ -1095,9 +1106,8 @@ mod tests {
             }),
         ] {
             let mut config = crate::de::Config::default();
-            let cx = &ResolveOptions::default()
-                .env(env_list.iter().copied())
-                .into_context(std::env::current_dir().unwrap());
+            let cx =
+                &ResolveOptions::default().env(env_list.iter().copied()).into_context().unwrap();
             config.apply_env(cx).unwrap();
             let build = crate::easy::BuildConfig::from_unresolved(config.build, &cx.current_dir);
             assert_eq!(*cx.rustc(&build), expected);
@@ -1113,7 +1123,8 @@ mod tests {
             .env([("CARGO_ALIAS_a", OsStr::from_bytes(&[b'f', b'o', 0x80, b'o']))])
             .cargo_home(None)
             .rustc(PathAndArgs::new("rustc"))
-            .into_context(std::env::current_dir().unwrap());
+            .into_context()
+            .unwrap();
         assert_eq!(
             cx.env("CARGO_ALIAS_a").unwrap_err().to_string(),
             "failed to parse environment variable `CARGO_ALIAS_a`"
