@@ -14,6 +14,10 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 - Add `Config::current_dir`.
 
+- Fix handling `BROWSER`.
+
+- Support `CARGO_DOC_BROWSER`.
+
 ## [0.1.45] - 2026-07-30
 
 - Support `cfg(false) / cfg(true) / cfg()` expressions that [supported in Cargo 1.88](https://github.com/rust-lang/cargo/pull/14649). ([#66](https://github.com/taiki-e/cargo-config2/pull/66), thanks @obi1kenobi)
