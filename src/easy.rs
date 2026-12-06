@@ -514,6 +514,11 @@ impl Config {
         self.cx.cargo_version(&self.build)
     }
 
+    /// Returns the directory that this config is loaded at.
+    pub fn current_dir(&self) -> &Path {
+        &self.cx.current_dir
+    }
+
     // TODO: add override instead?
     // /// Merges the given config into this config.
     // ///
