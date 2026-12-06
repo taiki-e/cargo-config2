@@ -227,6 +227,8 @@ impl Config {
     /// 3. `build.target` config
     /// 4. [host triple](Self::host_triple)
     ///
+    /// The `host-tuple` target is resolved to the host triple.
+    ///
     /// **Note:** The result of this function is intended to handle target-specific
     /// configurations and is not always appropriate to propagate directly to Cargo.
     /// See [`build_target_for_cli`](Self::build_target_for_cli) for more.
@@ -299,15 +301,28 @@ impl Config {
         &self,
         targets: I,
     ) -> Result<Vec<TargetTriple>> {
-        let targets: Vec<_> = targets.into_iter().map(|v| v.into().into_owned()).collect();
-        if !targets.is_empty() {
-            return Ok(targets);
+        // Cargo sorts builtin targets before JSON specs, then by short name and path.
+        fn sort_key(target: &TargetTriple) -> (bool, &str, Option<&Path>) {
+            (target.spec_path().is_some(), target.triple(), target.spec_path())
         }
-        let config_targets = self.build.target.clone().unwrap_or_default();
-        if !config_targets.is_empty() {
-            return Ok(config_targets);
+        let mut resolved = vec![];
+        for target in targets {
+            resolved.push(self.resolve_target(target.into().into_owned())?);
         }
-        Ok(vec![TargetTripleRef::from(self.cx.host_triple(&self.build)?).into_owned()])
+        if resolved.is_empty() {
+            match &self.build.target {
+                Some(config_targets) => {
+                    resolved.reserve_exact(config_targets.len());
+                    for target in config_targets {
+                        resolved.push(self.resolve_target(target.clone())?);
+                    }
+                }
+                None => return Ok(vec![TargetTripleRef::from(self.host_triple()?).into_owned()]),
+            }
+        }
+        resolved.sort_unstable_by(|a, b| sort_key(a).cmp(&sort_key(b)));
+        resolved.dedup();
+        Ok(resolved)
     }
 
     /// Selects target triples to pass to CLI.
@@ -341,6 +356,13 @@ impl Config {
         Ok(vec![])
     }
 
+    fn resolve_target<'a>(&self, target: TargetTripleRef<'a>) -> Result<TargetTripleRef<'a>> {
+        if target.cli_target() == "host-tuple" {
+            return Ok(TargetTripleRef::from(self.host_triple()?).into_owned());
+        }
+        Ok(target)
+    }
+
     fn init_target_config(&self, target: &TargetTripleRef<'_>) -> Result<()> {
         let mut target_configs = self.target.borrow_mut();
         if !target_configs.contains_key(target.cli_target()) {
@@ -364,13 +386,13 @@ impl Config {
     }
     /// Returns the resolved `[target]` table for the given target.
     pub fn target<'a, T: Into<TargetTripleRef<'a>>>(&self, target: T) -> Result<TargetConfig> {
-        let target = target.into();
+        let target = self.resolve_target(target.into())?;
         self.init_target_config(&target)?;
         Ok(self.target.borrow()[target.cli_target()].clone())
     }
     /// Returns the resolved linker path for the given target.
     pub fn linker<'a, T: Into<TargetTripleRef<'a>>>(&self, target: T) -> Result<Option<PathBuf>> {
-        let target = target.into();
+        let target = self.resolve_target(target.into())?;
         self.init_target_config(&target)?;
         Ok(self.target.borrow()[target.cli_target()].linker.clone())
     }
@@ -379,13 +401,13 @@ impl Config {
         &self,
         target: T,
     ) -> Result<Option<PathAndArgs>> {
-        let target = target.into();
+        let target = self.resolve_target(target.into())?;
         self.init_target_config(&target)?;
         Ok(self.target.borrow()[target.cli_target()].runner.clone())
     }
     /// Returns the resolved rustflags for the given target.
     pub fn rustflags<'a, T: Into<TargetTripleRef<'a>>>(&self, target: T) -> Result<Option<Flags>> {
-        let target = target.into();
+        let target = self.resolve_target(target.into())?;
         self.init_target_config(&target)?;
         Ok(self.target.borrow()[target.cli_target()].rustflags.clone())
     }
@@ -394,7 +416,7 @@ impl Config {
         &self,
         target: T,
     ) -> Result<Option<Flags>> {
-        let target = target.into();
+        let target = self.resolve_target(target.into())?;
         self.init_target_config(&target)?;
         Ok(self.target.borrow()[target.cli_target()].rustdocflags.clone())
     }
@@ -462,7 +484,7 @@ impl Config {
         &self,
         target: T,
     ) -> Result<C::Output> {
-        let target = target.into();
+        let target = self.resolve_target(target.into())?;
         let mut cfg = self.cx.cfg.borrow_mut();
         cfg.get_or_init(&target, &|| self.cx.rustc(&self.build).into())?.get::<C>()
     }

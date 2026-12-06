@@ -379,6 +379,33 @@ fn de() {
 
 #[test]
 #[cfg_attr(miri, ignore)] // Miri doesn't support std::process::Command: https://github.com/rust-lang/miri/issues/3374
+fn host_tuple() {
+    let (_tmp, root) = test_project("empty");
+    let host = "x86_64-unknown-linux-gnu";
+    let other = "aarch64-unknown-linux-gnu";
+    fs::write(
+        root.join(".cargo/config.toml"),
+        r#"
+            build.target = ["host-tuple", "aarch64-unknown-linux-gnu", "x86_64-unknown-linux-gnu"]
+            target.x86_64-unknown-linux-gnu.runner = "my-runner"
+        "#,
+    )
+    .unwrap();
+    let config = Config::load_with_options(&root, test_options().host_triple(host)).unwrap();
+    let expected = [TargetTriple::from(other.to_owned()), TargetTriple::from(host.to_owned())];
+    assert_eq!(config.build_target_for_config([] as [&str; 0]).unwrap(), expected);
+    assert_eq!(config.build_target_for_config([host, other, "host-tuple"]).unwrap(), expected);
+    assert_eq!(config.runner("host-tuple").unwrap(), config.runner(host).unwrap());
+    assert_eq!(config.runner("host-tuple").unwrap().unwrap().path, Path::new("my-runner"));
+    assert_eq!(config.build_target_for_cli(["host-tuple"]).unwrap(), ["host-tuple"]);
+
+    fs::write(root.join(".cargo/config.toml"), "build.target = []").unwrap();
+    let config = Config::load_with_options(&root, test_options().host_triple(host)).unwrap();
+    assert!(config.build_target_for_config([] as [&str; 0]).unwrap().is_empty());
+}
+
+#[test]
+#[cfg_attr(miri, ignore)] // Miri doesn't support std::process::Command: https://github.com/rust-lang/miri/issues/3374
 fn custom_target() {
     use easy_load as de;
     struct IsBuiltin(bool);
