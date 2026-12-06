@@ -18,12 +18,12 @@ concurrency:
 
 jobs:
   tidy:
-    uses: taiki-e/github-actions/.github/workflows/tidy.yml@64535e607ea2bc43571fe978adaf5dbe191a1926 # 2026.11.26
+    uses: taiki-e/github-actions/.github/workflows/tidy.yml@d60460d9e528f301ee0294c6eb37f00be9cca176 # 2026.12.6
     permissions:
       security-events: write # for github/codeql-action/*
   codegen:
     needs: tidy
-    uses: taiki-e/github-actions/.github/workflows/gen.yml@64535e607ea2bc43571fe978adaf5dbe191a1926 # 2026.11.26
+    uses: taiki-e/github-actions/.github/workflows/gen.yml@d60460d9e528f301ee0294c6eb37f00be9cca176 # 2026.12.6
     permissions:
       contents: write # for creating branch for pr
       pull-requests: read # for gh pr list
@@ -31,7 +31,7 @@ jobs:
       PR_TOKEN_APP_PRIVATE_KEY: ${{ secrets.PR_TOKEN_APP_PRIVATE_KEY }}
   test:
     needs: tidy
-    uses: taiki-e/github-actions/.github/workflows/rust-test.yml@64535e607ea2bc43571fe978adaf5dbe191a1926 # 2026.11.26
+    uses: taiki-e/github-actions/.github/workflows/rust-test.yml@d60460d9e528f301ee0294c6eb37f00be9cca176 # 2026.12.6
     permissions:
       security-events: write # for github/codeql-action/*
     with:
