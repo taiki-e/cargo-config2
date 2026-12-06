@@ -329,10 +329,12 @@ impl ApplyEnv for HttpConfig {
             self.proxy = Some(proxy);
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#httptimeout
-        // TODO:
-        // > CARGO_HTTP_TIMEOUT or HTTP_TIMEOUT
         if let Some(timeout) = cx.env_parse("CARGO_HTTP_TIMEOUT")? {
             self.timeout = Some(timeout);
+        } else if self.timeout.is_none() {
+            // Cargo ignores an invalid timeout.
+            // https://github.com/rust-lang/cargo/blob/0.100.0/src/util/network/http.rs#L300
+            self.timeout = cx.env_parse("HTTP_TIMEOUT").ok().flatten();
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#httpcainfo
         if let Some(cainfo) = cx.env("CARGO_HTTP_CAINFO")? {
