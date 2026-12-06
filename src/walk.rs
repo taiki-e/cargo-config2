@@ -18,7 +18,10 @@
 // >   - Unix: `$HOME/.cargo/config.toml`
 
 use core::ops;
-use std::path::{Path, PathBuf};
+use std::{
+    ffi::OsStr,
+    path::{Path, PathBuf},
+};
 
 fn config_path(path: &Path) -> Option<PathBuf> {
     // https://doc.rust-lang.org/nightly/cargo/reference/config.html#hierarchical-structure
@@ -45,24 +48,19 @@ pub fn home_dir() -> Option<PathBuf> {
     std::env::home_dir()
 }
 pub fn cargo_home_with_cwd(cwd: &Path) -> Option<PathBuf> {
+    resolve_cargo_home(cwd, std::env::var_os("CARGO_HOME").as_deref())
+}
+pub(crate) fn resolve_cargo_home(cwd: &Path, cargo_home: Option<&OsStr>) -> Option<PathBuf> {
     // Follow the cargo's behavior.
-    // https://github.com/rust-lang/cargo/blob/0.80.0/crates/home/src/lib.rs#L77-L86
-    // https://github.com/rust-lang/cargo/blob/0.80.0/crates/home/src/env.rs#L63-L77
-    match std::env::var_os("CARGO_HOME").filter(|h| !h.is_empty()).map(PathBuf::from) {
-        Some(home) => {
-            if home.is_absolute() {
-                Some(home)
-            } else {
-                Some(cwd.join(home))
-            }
-        }
-        _ => Some(home_dir()?.join(".cargo")),
+    // https://github.com/rust-lang/cargo/blob/0.100.0/crates/home/src/env.rs#L67
+    match cargo_home.filter(|h| !h.is_empty()) {
+        Some(home) => Some(cwd.join(home)),
+        None => Some(home_dir()?.join(".cargo")),
     }
 }
 pub fn rustup_home_with_cwd(cwd: &Path) -> Option<PathBuf> {
     // Follow the cargo's behavior.
-    // https://github.com/rust-lang/cargo/blob/0.80.0/crates/home/src/lib.rs#L114-L123
-    // https://github.com/rust-lang/cargo/blob/0.80.0/crates/home/src/env.rs#L92-L106
+    // https://github.com/rust-lang/cargo/blob/master/crates/home/src/env.rs#L100
     match std::env::var_os("RUSTUP_HOME").filter(|h| !h.is_empty()).map(PathBuf::from) {
         Some(home) => {
             if home.is_absolute() {

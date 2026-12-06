@@ -24,6 +24,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 - Resolve `host-tuple` target [supported in Cargo 1.91](https://github.com/rust-lang/cargo/pull/16032) to the host triple.
 
+- Respect `CARGO_HOME` passed via `ResolveOptions::env` in `Config::load_with_options` when `ResolveOptions::cargo_home` is not used.
+
 ## [0.1.45] - 2026-07-30
 
 - Support `cfg(false) / cfg(true) / cfg()` expressions that [supported in Cargo 1.88](https://github.com/rust-lang/cargo/pull/14649). ([#66](https://github.com/taiki-e/cargo-config2/pull/66), thanks @obi1kenobi)

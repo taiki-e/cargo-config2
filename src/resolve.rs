@@ -201,7 +201,11 @@ impl ResolveContext {
         }
     }
     pub(crate) fn cargo_home(&self, cwd: &Path) -> Option<&Path> {
-        self.cargo_home.get_or_init(|| walk::cargo_home_with_cwd(cwd)).as_deref()
+        self.cargo_home
+            .get_or_init(|| {
+                walk::resolve_cargo_home(cwd, self.env.get("CARGO_HOME").map(OsString::as_os_str))
+            })
+            .as_deref()
     }
     pub(crate) fn host_triple(&self, build_config: &easy::BuildConfig) -> Result<&str> {
         if let Some(host) = self.host_triple.get() {
