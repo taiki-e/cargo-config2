@@ -285,15 +285,12 @@ impl ApplyEnv for BuildConfig {
 
 impl ApplyEnv for DocConfig {
     fn apply_env(&mut self, cx: &ResolveContext) -> Result<()> {
-        // doc.browser config value is prefer over BROWSER environment variable.
-        // https://github.com/rust-lang/cargo/blob/0.80.0/src/cargo/ops/cargo_doc.rs#L143-L144
-        if self.browser.is_none() {
-            if let Some(browser) = cx.env("BROWSER")? {
-                self.browser = Some(
-                    PathAndArgs::from_string(&browser.val, browser.definition.as_ref())
-                        .context("invalid length 0, expected at least one element")?,
-                );
-            }
+        // https://github.com/rust-lang/cargo/blob/0.100.0/src/util/open.rs
+        if let Some(browser) = cx.env("CARGO_DOC_BROWSER")? {
+            self.browser = Some(
+                PathAndArgs::from_string(&browser.val, browser.definition.as_ref())
+                    .context("invalid length 0, expected at least one element")?,
+            );
         }
         Ok(())
     }

@@ -172,7 +172,7 @@ impl Config {
         for (k, v) in de.credential_alias {
             credential_alias.insert(k, PathAndArgs::from_unresolved(v, &cx.current_dir));
         }
-        let doc = DocConfig::from_unresolved(de.doc, &cx.current_dir);
+        let doc = DocConfig::from_unresolved(de.doc, &cx);
         let mut env = BTreeMap::new();
         for (k, v) in de.env {
             env.insert(k, EnvConfigValue::from_unresolved(v, &cx.current_dir));
@@ -764,8 +764,11 @@ pub struct DocConfig {
 }
 
 impl DocConfig {
-    fn from_unresolved(de: de::DocConfig, current_dir: &Path) -> Self {
-        let browser = de.browser.map(|v| PathAndArgs::from_unresolved(v, current_dir));
+    fn from_unresolved(de: de::DocConfig, cx: &ResolveContext) -> Self {
+        let browser = de
+            .browser
+            .map(|v| PathAndArgs::from_unresolved(v, &cx.current_dir))
+            .or_else(|| cx.env.get("BROWSER").map(PathAndArgs::new));
         Self { browser }
     }
 }
