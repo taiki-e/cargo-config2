@@ -157,7 +157,7 @@ impl Config {
     }
     fn _load_with_options(options: ResolveOptions) -> Result<Self> {
         let cx = options.into_context()?;
-        let de = de::Config::_load_with_options(&cx.current_dir, cx.cargo_home(&cx.current_dir))?;
+        let de = de::Config::_load_with_options(&cx.current_dir, cx.cargo_home.as_deref())?;
         Self::from_unresolved(de, cx)
     }
 

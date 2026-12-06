@@ -143,10 +143,6 @@ impl ResolveOptions {
             Some(cargo) => cargo,
             None => env.get("CARGO").cloned().unwrap_or_else(|| "cargo".into()),
         };
-        let cargo_home = match self.cargo_home {
-            Some(cargo_home) => OnceCell::from(cargo_home),
-            None => OnceCell::new(),
-        };
         let host_triple = match self.host_triple {
             Some(host_triple) => OnceCell::from(host_triple),
             None => OnceCell::new(),
@@ -154,6 +150,13 @@ impl ResolveOptions {
         let current_dir = match self.current_dir {
             Some(current_dir) => current_dir,
             None => std::env::current_dir().context("failed to get current directory")?,
+        };
+        let cargo_home = match self.cargo_home {
+            Some(cargo_home) => cargo_home,
+            None => walk::resolve_cargo_home(
+                &current_dir,
+                env.get("CARGO_HOME").map(OsString::as_os_str),
+            ),
         };
 
         Ok(ResolveContext {
@@ -178,7 +181,7 @@ pub struct ResolveContext {
     pub(crate) env: HashMap<String, OsString>,
     rustc: OnceCell<easy::PathAndArgs>,
     pub(crate) cargo: OsString,
-    cargo_home: OnceCell<Option<PathBuf>>,
+    pub(crate) cargo_home: Option<PathBuf>,
     host_triple: OnceCell<Box<str>>,
     rustc_version: OnceCell<RustcVersion>,
     cargo_version: OnceCell<CargoVersion>,
@@ -213,13 +216,6 @@ impl ResolveContext {
             path: rustc.next().unwrap(),
             args: rustc.map(PathBuf::into_os_string).collect(),
         }
-    }
-    pub(crate) fn cargo_home(&self, cwd: &Path) -> Option<&Path> {
-        self.cargo_home
-            .get_or_init(|| {
-                walk::resolve_cargo_home(cwd, self.env.get("CARGO_HOME").map(OsString::as_os_str))
-            })
-            .as_deref()
     }
     pub(crate) fn host_triple(&self, build_config: &easy::BuildConfig) -> Result<&str> {
         if let Some(host) = self.host_triple.get() {
