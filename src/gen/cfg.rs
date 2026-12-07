@@ -16,6 +16,7 @@ pub trait Cfg {
     /// The name of this cfg.
     const KEY: &'static str;
     /// (For use inside [`Config::cfg`](crate::Config::cfg).)
+    #[doc(hidden)] // Not public API.
     type Error: Sized + core::error::Error + Send + Sync + 'static;
     /// (For use inside [`Config::cfg`](crate::Config::cfg).)
     ///
@@ -23,16 +24,19 @@ pub trait Cfg {
     ///
     /// In all implementation provided by this crate, if `Self::Output` is a
     /// collection type such as `Vec` it is `usize::MAX`, otherwise `1`.
+    #[doc(hidden)] // Not public API.
     const MAX: usize;
     /// (For use inside [`Config::cfg`](crate::Config::cfg).)
     ///
     /// The length of `values` is `1..=Self::MAX`.
+    #[doc(hidden)] // Not public API.
     fn from_values<I: ExactSizeIterator<Item = V>, V: AsRef<str>>(
         values: I,
     ) -> Result<Self::Output, Self::Error>;
     /// (For use inside [`Config::cfg`](crate::Config::cfg).)
     ///
     /// The value returned if cfg is not found. If `None`, an error is returned in such a case.
+    #[doc(hidden)] // Not public API.
     fn default_output() -> Option<Self::Output>;
 }
 
