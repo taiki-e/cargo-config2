@@ -1447,6 +1447,16 @@ pub struct TermConfig {
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termcolor)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub color: Option<Color>,
+    /// Controls whether or not hyperlinks are used in the terminal.
+    ///
+    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termhyperlinks)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hyperlinks: Option<bool>,
+    /// Control whether output can be rendered using non-ASCII unicode characters.
+    ///
+    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termunicode)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unicode: Option<bool>,
     #[serde(default)]
     #[serde(skip_serializing_if = "TermProgressConfig::is_none")]
     pub progress: TermProgressConfig,
@@ -1457,8 +1467,10 @@ impl TermConfig {
         let quiet = de.quiet.map(|v| v.val);
         let verbose = de.verbose.map(|v| v.val);
         let color = de.color.map(|v| v.val);
+        let hyperlinks = de.hyperlinks.map(|v| v.val);
+        let unicode = de.unicode.map(|v| v.val);
         let progress = TermProgressConfig::from_unresolved(de.progress);
-        Self { quiet, verbose, color, progress }
+        Self { quiet, verbose, color, hyperlinks, unicode, progress }
     }
 }
 
@@ -1476,13 +1488,19 @@ pub struct TermProgressConfig {
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termprogresswidth)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub width: Option<u32>,
+    /// Report progress to the terminal emulator for display in places like the task bar.
+    ///
+    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termprogressterm-integration)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub term_integration: Option<bool>,
 }
 
 impl TermProgressConfig {
     fn from_unresolved(de: de::TermProgress) -> Self {
         let when = de.when.map(|v| v.val);
         let width = de.width.map(|v| v.val);
-        Self { when, width }
+        let term_integration = de.term_integration.map(|v| v.val);
+        Self { when, width, term_integration }
     }
 }
 

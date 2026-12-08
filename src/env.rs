@@ -441,6 +441,14 @@ impl TermConfig {
         if let Some(color) = cx.env_parse("CARGO_TERM_COLOR")? {
             self.color = Some(color);
         }
+        // https://doc.rust-lang.org/nightly/cargo/reference/config.html#termhyperlinks
+        if let Some(hyperlinks) = cx.env_parse("CARGO_TERM_HYPERLINKS")? {
+            self.hyperlinks = Some(hyperlinks);
+        }
+        // https://doc.rust-lang.org/nightly/cargo/reference/config.html#termunicode
+        if let Some(unicode) = cx.env_parse("CARGO_TERM_UNICODE")? {
+            self.unicode = Some(unicode);
+        }
         self.progress.apply_env(cx)?;
         Ok(())
     }
@@ -455,6 +463,10 @@ impl TermProgress {
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#termprogresswidth
         if let Some(width) = cx.env_parse("CARGO_TERM_PROGRESS_WIDTH")? {
             self.width = Some(width);
+        }
+        // https://doc.rust-lang.org/nightly/cargo/reference/config.html#termprogressterm-integration
+        if let Some(term_integration) = cx.env_parse("CARGO_TERM_PROGRESS_TERM_INTEGRATION")? {
+            self.term_integration = Some(term_integration);
         }
         Ok(())
     }

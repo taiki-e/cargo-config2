@@ -58,12 +58,13 @@ impl crate::easy::RegistryConfig {
 impl crate::easy::TermConfig {
     pub(crate) fn is_none(&self) -> bool {
         self.quiet.is_none() && self.verbose.is_none() && self.color.is_none()
+            && self.hyperlinks.is_none() && self.unicode.is_none()
             && self.progress.is_none()
     }
 }
 impl crate::easy::TermProgressConfig {
     pub(crate) fn is_none(&self) -> bool {
-        self.when.is_none() && self.width.is_none()
+        self.when.is_none() && self.width.is_none() && self.term_integration.is_none()
     }
 }
 impl crate::de::BuildConfig {
@@ -120,11 +121,12 @@ impl crate::de::RegistryConfig {
 impl crate::de::TermConfig {
     pub(crate) fn is_none(&self) -> bool {
         self.quiet.is_none() && self.verbose.is_none() && self.color.is_none()
+            && self.hyperlinks.is_none() && self.unicode.is_none()
             && self.progress.is_none()
     }
 }
 impl crate::de::TermProgress {
     pub(crate) fn is_none(&self) -> bool {
-        self.when.is_none() && self.width.is_none()
+        self.when.is_none() && self.width.is_none() && self.term_integration.is_none()
     }
 }

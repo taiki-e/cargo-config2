@@ -270,10 +270,11 @@ fn assert_reference_example(de: fn(&Path, ResolveOptions) -> Result<Config, Erro
     assert_eq!(config.term.quiet, Some(false));
     assert_eq!(config.term.verbose, Some(false));
     assert_eq!(config.term.color, Some(Color::Auto));
-    // TODO: hyperlinks, unicode
+    assert_eq!(config.term.hyperlinks, Some(true));
+    assert_eq!(config.term.unicode, Some(true));
     assert_eq!(config.term.progress.when, Some(When::Auto));
     assert_eq!(config.term.progress.width, Some(80));
-    // TODO: progress.term-integration
+    assert_eq!(config.term.progress.term_integration, Some(true));
 
     let _config = toml::to_string(&config).unwrap();
 }

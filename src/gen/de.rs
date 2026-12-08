@@ -289,6 +289,8 @@ impl Merge for crate::de::TermConfig {
         Merge::merge(&mut self.quiet, low.quiet, force)?;
         Merge::merge(&mut self.verbose, low.verbose, force)?;
         Merge::merge(&mut self.color, low.color, force)?;
+        Merge::merge(&mut self.hyperlinks, low.hyperlinks, force)?;
+        Merge::merge(&mut self.unicode, low.unicode, force)?;
         Merge::merge(&mut self.progress, low.progress, force)?;
         Ok(())
     }
@@ -298,6 +300,8 @@ impl SetPath for crate::de::TermConfig {
         self.quiet.set_path(path);
         self.verbose.set_path(path);
         self.color.set_path(path);
+        self.hyperlinks.set_path(path);
+        self.unicode.set_path(path);
         self.progress.set_path(path);
     }
 }
@@ -305,6 +309,7 @@ impl Merge for crate::de::TermProgress {
     fn merge(&mut self, low: Self, force: bool) -> Result<()> {
         Merge::merge(&mut self.when, low.when, force)?;
         Merge::merge(&mut self.width, low.width, force)?;
+        Merge::merge(&mut self.term_integration, low.term_integration, force)?;
         Ok(())
     }
 }
@@ -312,6 +317,7 @@ impl SetPath for crate::de::TermProgress {
     fn set_path(&mut self, path: &Path) {
         self.when.set_path(path);
         self.width.set_path(path);
+        self.term_integration.set_path(path);
     }
 }
 impl SetPath for crate::de::Flags {

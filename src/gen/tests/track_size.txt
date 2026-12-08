@@ -1,4 +1,4 @@
-cargo_config2::de::Config: 1920
+cargo_config2::de::Config: 2040
 cargo_config2::de::BuildConfig: 600
 cargo_config2::de::TargetConfig: 232
 cargo_config2::de::DocConfig: 88
@@ -16,8 +16,8 @@ cargo_config2::de::SourceConfigValue: 448
 cargo_config2::de::GlobalCredentialProviders: 24
 cargo_config2::de::CredentialProvider: 104
 cargo_config2::de::CredentialProviderKind: 96
-cargo_config2::de::TermConfig: 200
-cargo_config2::de::TermProgress: 80
+cargo_config2::de::TermConfig: 320
+cargo_config2::de::TermProgress: 120
 cargo_config2::de::Color: 1
 cargo_config2::de::When: 1
 cargo_config2::de::Frequency: 1
@@ -41,7 +41,7 @@ cargo_config2::easy::RegistryConfig: 152
 cargo_config2::easy::SourceConfigValue: 192
 cargo_config2::easy::GlobalCredentialProviders: 24
 cargo_config2::easy::CredentialProvider: 56
-cargo_config2::easy::TermConfig: 16
+cargo_config2::easy::TermConfig: 20
 cargo_config2::easy::TermProgressConfig: 12
 cargo_config2::easy::Flags: 24
 cargo_config2::easy::PathAndArgs: 48

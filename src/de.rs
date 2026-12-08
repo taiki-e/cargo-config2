@@ -1267,6 +1267,16 @@ pub struct TermConfig {
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termcolor)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub color: Option<Value<Color>>,
+    /// Controls whether or not hyperlinks are used in the terminal.
+    ///
+    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termhyperlinks)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub hyperlinks: Option<Value<bool>>,
+    /// Control whether output can be rendered using non-ASCII unicode characters.
+    ///
+    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termunicode)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub unicode: Option<Value<bool>>,
     #[serde(default)]
     #[serde(skip_serializing_if = "TermProgress::is_none")]
     pub progress: TermProgress,
@@ -1286,6 +1296,11 @@ pub struct TermProgress {
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termprogresswidth)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub width: Option<Value<u32>>,
+    /// Report progress to the terminal emulator for display in places like the task bar.
+    ///
+    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termprogressterm-integration)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub term_integration: Option<Value<bool>>,
 }
 
 #[allow(clippy::exhaustive_enums)]

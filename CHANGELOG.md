@@ -16,6 +16,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 - Add `RegistriesConfigValue::min_publish_age` and `RegistryConfig::global_min_publish_age` supported Cargo 1.100.
 
+- Add `TermConfig::{hyperlinks,unicode}` and `TermProgressConfig::term_integration`.
+
 ## [0.1.46] - 2026-12-06
 
 - Add `Config::current_dir`.
