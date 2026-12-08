@@ -12,6 +12,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 ## [Unreleased]
 
+## [0.1.48] - 2026-12-08
+
 - Fix an issue where the handling of `\` differs from Cargo when resolving relative paths in non-Windows environments.
 
 ## [0.1.47] - 2026-12-08
@@ -255,7 +257,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 Initial release
 
-[Unreleased]: https://github.com/taiki-e/cargo-config2/compare/v0.1.47...HEAD
+[Unreleased]: https://github.com/taiki-e/cargo-config2/compare/v0.1.48...HEAD
+[0.1.48]: https://github.com/taiki-e/cargo-config2/compare/v0.1.47...v0.1.48
 [0.1.47]: https://github.com/taiki-e/cargo-config2/compare/v0.1.46...v0.1.47
 [0.1.46]: https://github.com/taiki-e/cargo-config2/compare/v0.1.45...v0.1.46
 [0.1.45]: https://github.com/taiki-e/cargo-config2/compare/v0.1.44...v0.1.45
