@@ -12,6 +12,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 ## [Unreleased]
 
+## [0.1.47] - 2026-12-08
+
 - Add `NetConfig::ssh`.
 
 - Add `RegistriesConfigValue::min_publish_age` and `RegistryConfig::global_min_publish_age` supported Cargo 1.100.
@@ -251,7 +253,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 Initial release
 
-[Unreleased]: https://github.com/taiki-e/cargo-config2/compare/v0.1.46...HEAD
+[Unreleased]: https://github.com/taiki-e/cargo-config2/compare/v0.1.47...HEAD
+[0.1.47]: https://github.com/taiki-e/cargo-config2/compare/v0.1.46...v0.1.47
 [0.1.46]: https://github.com/taiki-e/cargo-config2/compare/v0.1.45...v0.1.46
 [0.1.45]: https://github.com/taiki-e/cargo-config2/compare/v0.1.44...v0.1.45
 [0.1.44]: https://github.com/taiki-e/cargo-config2/compare/v0.1.43...v0.1.44
