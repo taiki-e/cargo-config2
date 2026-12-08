@@ -51,6 +51,8 @@ pub fn home_dir() -> Option<PathBuf> {
     #[allow(deprecated)]
     std::env::home_dir()
 }
+// using std::env::var_os is fine because this doesn't take env::Snapshot
+#[allow(clippy::disallowed_methods)]
 pub fn cargo_home_with_cwd(cwd: &Path) -> Option<PathBuf> {
     resolve_cargo_home(cwd, std::env::var_os("CARGO_HOME").as_deref())
 }
@@ -67,6 +69,8 @@ pub(crate) fn resolve_cargo_home(cwd: &Path, cargo_home: Option<&OsStr>) -> Opti
 pub fn rustup_home_with_cwd(cwd: &Path) -> Option<PathBuf> {
     // Follow the cargo's behavior.
     // https://github.com/rust-lang/cargo/blob/master/crates/home/src/env.rs#L100
+    // using std::env::var_os is fine because this doesn't take env::Snapshot
+    #[allow(clippy::disallowed_methods)]
     match std::env::var_os("RUSTUP_HOME").filter(|h| !h.is_empty()).map(PathBuf::from) {
         Some(home) => {
             if home.is_absolute() {

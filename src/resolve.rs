@@ -227,7 +227,7 @@ impl ResolveContext {
             Ok(host) => host,
             Err(_) => {
                 let vv = &verbose_version((&self.rustc_for_version(build_config)).into())?;
-                let r = self.rustc_version.set(rustc_version(vv)?);
+                let r = self.rustc_version.set(rustc_version(vv, &self.env)?);
                 debug_assert!(r.is_ok());
                 host_triple(vv)?
             }
@@ -243,7 +243,7 @@ impl ResolveContext {
             return Ok(rustc_version);
         }
         let vv = &verbose_version((&self.rustc_for_version(build_config)).into())?;
-        let rustc_version = rustc_version(vv)?;
+        let rustc_version = rustc_version(vv, &self.env)?;
         Ok(*self.rustc_version.get_or_init(|| rustc_version))
     }
     pub(crate) fn cargo_version(&self, build_config: &easy::BuildConfig) -> Result<CargoVersion> {
@@ -680,10 +680,14 @@ fn parse_version(verbose_version: &str) -> Option<(u32, u32, Option<u32>, bool)>
     Some((major, minor, patch, nightly))
 }
 
-fn rustc_version((verbose_version, cmd): &(String, ProcessBuilder)) -> Result<RustcVersion> {
-    let (major, minor, patch, nightly) = parse_version(verbose_version)
-        .ok_or_else(|| format_err!("unexpected version output from {cmd}: {verbose_version}"))?;
-    let nightly = match std::env::var_os("RUSTC_BOOTSTRAP") {
+fn rustc_version(
+    (rustc_verbose_version, cmd): &(String, ProcessBuilder),
+    env: &env::Snapshot,
+) -> Result<RustcVersion> {
+    let (major, minor, patch, nightly) = parse_version(rustc_verbose_version).ok_or_else(|| {
+        format_err!("unexpected version output from {cmd}: {rustc_verbose_version}")
+    })?;
+    let nightly = match env.var_os("RUSTC_BOOTSTRAP") {
         // When -1 is passed rustc works like stable, e.g., cfg(target_feature = "unstable_target_feature") will never be set. https://github.com/rust-lang/rust/pull/132993
         Some(v) if v == "-1" => false,
         // When 1 is passed stable rustc works like nightly, but we ignore it for now.
@@ -691,10 +695,12 @@ fn rustc_version((verbose_version, cmd): &(String, ProcessBuilder)) -> Result<Ru
     };
     Ok(RustcVersion { major, minor, patch, nightly })
 }
-fn cargo_version((verbose_version, cmd): &(String, ProcessBuilder)) -> Result<CargoVersion> {
-    let (major, minor, patch, nightly) = parse_version(verbose_version)
+fn cargo_version((cargo_verbose_version, cmd): &(String, ProcessBuilder)) -> Result<CargoVersion> {
+    let (major, minor, patch, nightly) = parse_version(cargo_verbose_version)
         .and_then(|(major, minor, patch, nightly)| Some((major, minor, patch?, nightly)))
-        .ok_or_else(|| format_err!("unexpected version output from {cmd}: {verbose_version}"))?;
+        .ok_or_else(|| {
+            format_err!("unexpected version output from {cmd}: {cargo_verbose_version}")
+        })?;
     Ok(CargoVersion { major, minor, patch, nightly })
 }
 
@@ -742,9 +748,10 @@ mod tests {
     #[test]
     #[cfg_attr(miri, ignore)] // Miri doesn't support std::process::Command: https://github.com/rust-lang/miri/issues/3374
     fn version_and_host() {
+        let env = env::Snapshot::new();
         let rustc_vv = &verbose_version(cmd!("rustc")).unwrap();
         let cargo_vv = &verbose_version(cmd!("cargo")).unwrap();
-        let rustc_version = rustc_version(rustc_vv).unwrap();
+        let rustc_version = rustc_version(rustc_vv, &env).unwrap();
         let cargo_version = cargo_version(cargo_vv).unwrap();
         {
             let mut out = String::new();

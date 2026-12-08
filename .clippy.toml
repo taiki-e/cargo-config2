@@ -8,6 +8,9 @@ disallowed-macros = [
     { path = "std::dbg", reason = "it is okay to use during development, but please do not include it in main branch" },
 ]
 disallowed-methods = [
+    # env
+    { path = "std::env::var", replacement = "env::Snapshot::var" },
+    { path = "std::env::var_os", replacement = "env::Snapshot::var_os" },
 ]
 disallowed-types = [
 ]

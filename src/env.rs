@@ -30,6 +30,11 @@ impl fmt::Debug for Snapshot {
 }
 
 impl Snapshot {
+    #[cfg(test)]
+    pub(crate) fn new() -> Self {
+        Self(HashMap::new())
+    }
+
     pub(crate) fn from_map(vars: HashMap<String, OsString>) -> Self {
         Self(vars)
     }
