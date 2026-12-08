@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
-// Environment variables are prefer over config values.
-// https://doc.rust-lang.org/nightly/cargo/reference/config.html#environment-variables
-
-use alloc::borrow::ToOwned as _;
+use alloc::{borrow::ToOwned as _, string::String};
+use core::fmt;
+use std::{
+    collections::HashMap,
+    ffi::{OsStr, OsString},
+};
 
 use crate::{
     de::{
@@ -17,6 +19,31 @@ use crate::{
     value::{Definition, Value},
 };
 
+#[derive(Clone)]
+pub(crate) struct Snapshot(HashMap<String, OsString>);
+
+impl fmt::Debug for Snapshot {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        // Skip values since they may contain sensitive data.
+        f.debug_struct("Snapshot").field("keys", &self.0.keys()).finish()
+    }
+}
+
+impl Snapshot {
+    pub(crate) fn from_map(vars: HashMap<String, OsString>) -> Self {
+        Self(vars)
+    }
+
+    pub(crate) fn var_os(&self, key: &str) -> Option<&OsStr> {
+        self.0.get(key).map(OsString::as_os_str)
+    }
+
+    #[cfg(test)]
+    pub(crate) fn contains_key(&self, key: &str) -> bool {
+        self.0.contains_key(key)
+    }
+}
+
 impl Config {
     /// Applies configuration environment variables.
     ///
@@ -27,7 +54,7 @@ impl Config {
     /// (e.g., In environment variables, `-` and `.` in the target triple are replaced by `_`)
     #[doc(hidden)] // Not public API.
     pub fn apply_env(&mut self, cx: &ResolveContext) -> Result<()> {
-        for (k, v) in &cx.env {
+        for (k, v) in &cx.env.0 {
             let definition = || Some(Definition::Environment(k.clone().into()));
             let error_env_not_unicode = || Error::env_not_unicode(k, v.clone());
             let error_env_not_unicode_redacted = || Error::env_not_unicode_redacted(k);

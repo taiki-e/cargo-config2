@@ -812,7 +812,7 @@ impl DocConfig {
         let browser = de
             .browser
             .map(|v| PathAndArgs::from_unresolved(v, &cx.current_dir))
-            .or_else(|| cx.env.get("BROWSER").map(PathAndArgs::new));
+            .or_else(|| cx.env.var_os("BROWSER").map(PathAndArgs::new));
         Self { browser }
     }
 }

@@ -32,7 +32,7 @@ use crate::{
         error::Reason,
         expr::{Expression, Predicate},
     },
-    easy,
+    easy, env,
     error::{Context as _, Error, Result},
     process::ProcessBuilder,
     value::{Definition, Value},
@@ -42,7 +42,7 @@ use crate::{
 #[derive(Debug, Clone, Default)]
 #[must_use]
 pub struct ResolveOptions {
-    env: Option<HashMap<String, OsString>>,
+    env: Option<env::Snapshot>,
     rustc: Option<PathAndArgs>,
     cargo: Option<OsString>,
     #[allow(clippy::option_option)]
@@ -116,7 +116,7 @@ impl ResolveOptions {
                 }
             }
         }
-        self.env = Some(env);
+        self.env = Some(env::Snapshot::from_map(env));
         self
     }
     /// Sets the directory that this config will be loaded at.
@@ -141,7 +141,7 @@ impl ResolveOptions {
         };
         let cargo = match self.cargo {
             Some(cargo) => cargo,
-            None => env.get("CARGO").cloned().unwrap_or_else(|| "cargo".into()),
+            None => env.var_os("CARGO").unwrap_or_else(|| OsStr::new("cargo")).to_owned(),
         };
         let host_triple = match self.host_triple {
             Some(host_triple) => OnceCell::from(host_triple),
@@ -153,10 +153,7 @@ impl ResolveOptions {
         };
         let cargo_home = match self.cargo_home {
             Some(cargo_home) => cargo_home,
-            None => walk::resolve_cargo_home(
-                &current_dir,
-                env.get("CARGO_HOME").map(OsString::as_os_str),
-            ),
+            None => walk::resolve_cargo_home(&current_dir, env.var_os("CARGO_HOME")),
         };
 
         Ok(ResolveContext {
@@ -178,7 +175,7 @@ impl ResolveOptions {
 #[derive(Debug, Clone)]
 #[must_use]
 pub struct ResolveContext {
-    pub(crate) env: HashMap<String, OsString>,
+    pub(crate) env: env::Snapshot,
     rustc: OnceCell<easy::PathAndArgs>,
     pub(crate) cargo: OsString,
     pub(crate) cargo_home: Option<PathBuf>,
@@ -265,20 +262,20 @@ impl ResolveContext {
     // micro-optimization for static name -- avoiding name allocation can speed up
     // de::Config::apply_env by up to 40% because most env var names we fetch are static.
     pub(crate) fn env(&self, name: &'static str) -> Result<Option<Value<String>>> {
-        match self.env.get(name) {
+        match self.env.var_os(name) {
             None => Ok(None),
             Some(v) => Ok(Some(Value {
-                val: v.clone().into_string().map_err(|var| Error::env_not_unicode(name, var))?,
+                val: v.to_owned().into_string().map_err(|var| Error::env_not_unicode(name, var))?,
                 definition: Some(Definition::Environment(name.into())),
             })),
         }
     }
     pub(crate) fn env_redacted(&self, name: &'static str) -> Result<Option<Value<String>>> {
-        match self.env.get(name) {
+        match self.env.var_os(name) {
             None => Ok(None),
             Some(v) => Ok(Some(Value {
                 val: v
-                    .clone()
+                    .to_owned()
                     .into_string()
                     .map_err(|_var| Error::env_not_unicode_redacted(name))?,
                 definition: Some(Definition::Environment(name.into())),
@@ -299,10 +296,10 @@ impl ResolveContext {
         }
     }
     pub(crate) fn env_dyn(&self, name: &str) -> Result<Option<Value<String>>> {
-        match self.env.get(name) {
+        match self.env.var_os(name) {
             None => Ok(None),
             Some(v) => Ok(Some(Value {
-                val: v.clone().into_string().map_err(|var| Error::env_not_unicode(name, var))?,
+                val: v.to_owned().into_string().map_err(|var| Error::env_not_unicode(name, var))?,
                 definition: Some(Definition::Environment(name.to_owned().into())),
             })),
         }
@@ -999,7 +996,7 @@ mod tests {
             if k == "A" {
                 assert!(!cx.env.contains_key(k));
             } else {
-                assert_eq!(cx.env[k], v, "key={k},value={v}");
+                assert_eq!(cx.env.var_os(k).unwrap(), v, "key={k},value={v}");
             }
         }
     }
