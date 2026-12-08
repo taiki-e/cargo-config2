@@ -440,7 +440,7 @@ pub struct BuildConfig {
     /// The path to where all compiler intermediate artifacts are placed. The default if not
     /// specified is the value of build.target-dir
     ///
-    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/unstable.html#build-dir)
+    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#buildbuild-dir)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub build_dir: Option<Value<String>>,
     /// Extra command-line flags to pass to rustc. The value may be an array

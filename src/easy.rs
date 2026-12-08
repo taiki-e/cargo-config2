@@ -637,7 +637,7 @@ pub struct BuildConfig {
     /// The path to where all compiler intermediate artifacts are placed. The default if not
     /// specified is the value of build.target-dir
     ///
-    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/unstable.html#build-dir)
+    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#buildbuild-dir)
     ///
     /// **Note:** If a template variable is used the path will be unresolved. For available template
     /// variables see the Cargo reference.

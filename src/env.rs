@@ -256,7 +256,7 @@ impl BuildConfig {
             self.target_dir = Some(target_dir);
         }
 
-        // https://doc.rust-lang.org/nightly/cargo/reference/unstable.html#build-dir
+        // https://doc.rust-lang.org/nightly/cargo/reference/config.html#buildbuild-dir
         if let Some(build_dir) = cx.env("CARGO_BUILD_BUILD_DIR")? {
             self.build_dir = Some(build_dir);
         }
