@@ -45,7 +45,7 @@ fn assert_reference_example(de: fn(&Path, ResolveOptions) -> Result<Config, Erro
     assert_eq!(config.build.rustc_wrapper.as_ref().unwrap().as_os_str(), "…");
     assert_eq!(config.build.rustc_workspace_wrapper.as_ref().unwrap().as_os_str(), "…");
     assert_eq!(config.build.rustdoc.as_ref().unwrap().as_os_str(), "rustdoc");
-    assert_eq!(config.build.target.as_ref().unwrap(), &vec!["triple".into()]);
+    assert_eq!(config.build.target.as_ref().unwrap(), &vec!["tuple".into()]);
     assert_eq!(config.build.target_dir.as_ref().unwrap(), &dir.join("target"));
     assert_eq!(config.build.build_dir.as_ref().unwrap(), &dir.join("target"));
     assert_eq!(config.build.rustflags, Some(["…", "…"].into()));
@@ -137,6 +137,10 @@ fn assert_reference_example(de: fn(&Path, ResolveOptions) -> Result<Config, Erro
         config.registries["custom-token"].token.as_deref(),
         Some("00000000000000000000000000000000001")
     );
+    assert_eq!(
+        config.registries["custom-token"].credential_provider,
+        Some(CredentialProvider::CargoToken),
+    );
     assert_eq!(config.registries["custom-token"].protocol, None);
     assert_eq!(
         config.registries["custom-single-word-plugin"].credential_provider,
@@ -166,7 +170,7 @@ fn assert_reference_example(de: fn(&Path, ResolveOptions) -> Result<Config, Erro
         config.registries["crates-io"].token.as_deref(),
         Some("00000000000000000000000000000000000")
     );
-    assert_eq!(config.registries["crates-io"].protocol, Some(RegistriesProtocol::Git));
+    assert_eq!(config.registries["crates-io"].protocol, Some(RegistriesProtocol::Sparse));
     assert_eq!(config.registries["crates-io"].credential_provider, None);
     // [registry]
     assert_eq!(config.registry.default.as_deref(), Some("crates-io"));

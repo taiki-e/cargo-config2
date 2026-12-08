@@ -12,14 +12,16 @@ recursive_example = "rr --example recursions"
 space_example = ["run", "--release", "--", "\"command list\""]
 
 [build]
+# warnings = "warn" # adjust the effective lint level for warnings
 jobs = 1 # number of parallel jobs, defaults to # of CPUs
 rustc = "rustc" # the rust compiler tool
 rustc-wrapper = "…" # run this wrapper instead of `rustc`
 rustc-workspace-wrapper = "…" # run this wrapper instead of `rustc` for workspace members
 rustdoc = "rustdoc" # the doc generator tool
-target = "triple" # build for the target triple (ignored by `cargo install`)
-target-dir = "target" # path of where to place all generated artifacts
-build-dir = "target" # path of where intermediate build artifacts will be stored
+target = "tuple" # build for the target tuple (ignored by `cargo install`)
+# profile = "dev" # build using the specified profile (ignored by `cargo install`)
+target-dir = "target" # path of where to place generated artifacts
+build-dir = "target" # path of where to place intermediate build artifacts
 rustflags = ["…", "…"] # custom flags to pass to all compiler invocations
 rustdocflags = ["…", "…"] # custom flags to pass to rustdoc
 incremental = true # whether or not to enable incremental compilation
@@ -30,8 +32,7 @@ dep-info-basedir = "…" # path for the base directory for targets in depfiles
 my-alias = ["/usr/bin/cargo-credential-example", "--argument", "value", "--flag"]
 
 [doc]
-browser = "chromium" # browser to use with `cargo doc --open`,
-# overrides the `BROWSER` environment variable
+browser = "chromium" # browser to use with `cargo doc --open`, overrides the `BROWSER` environment variable
 
 [env]
 # Set ENV_VAR_NAME=value for any process run by Cargo
@@ -59,12 +60,14 @@ proxy = "host:port" # HTTP proxy in libcurl format
 timeout = 30 # timeout for each HTTP request, in seconds
 low-speed-limit = 10 # network timeout threshold (bytes/sec)
 cainfo = "cert.pem" # path to Certificate Authority (CA) bundle
+# proxy-cainfo = "cert.pem" # path to proxy Certificate Authority (CA) bundle
 check-revoke = true # check for SSL certificate revocation
 multiplexing = true # HTTP/2 multiplexing
 user-agent = "foo-usr-agt" # the user-agent header
 
 # [install]
 # root = "/some/path" # `cargo install` destination directory
+# profile = "release" # build using the specified profile
 
 [net]
 retry = 3 # network retries
@@ -78,7 +81,7 @@ offline = true # do not access the network
 # # Same keys as for [patch] in Cargo.toml
 
 # [profile.<name>]         # Modify profile settings via config.
-# [profile.<name>.build-override]  # Overrides build-script settings.inherits = "dev" # Inherits settings from [profile.dev].
+# inherits = "dev"         # Inherits settings from [profile.dev].
 # opt-level = 0            # Optimization level.
 # debug = true             # Include debug info.
 # split-debuginfo = '...'  # Debug info splitting behavior.
@@ -90,16 +93,22 @@ offline = true # do not access the network
 # incremental = true       # Incremental compilation.
 # codegen-units = 16       # Number of code generation units.
 # rpath = false            # Sets the rpath linking option.
-# [profile.<name>.package.<name>]  # Override profile for a package.# Same keys for a normal profile.
+# trim-paths = "none"      # Sanitizes paths in build outputs.
+# [profile.<name>.build-override]  # Overrides build-script settings.
+# # Same keys for a normal profile.
+# [profile.<name>.package.<name>]  # Override profile for a package.
 # # Same keys for a normal profile (minus `panic`, `lto`, and `rpath`).
 
 # [resolver]
+# lockfile-path = "…" # Overrides the path used for
 # incompatible-rust-versions = "allow" # Specifies how resolver reacts to these
+# incompatible-publish-age = "deny" # Specifies how resolver treats recently published versions
 
 [registries.custom-token] # registries other than crates.io
 index = "registry-index" # URL of the registry index
 token = "00000000000000000000000000000000001" # authentication token for the registry
 credential-provider = "cargo:token" # The credential provider for this registry.
+# min-publish-age = "7 days" # Override `registry.global-min-publish-age` for this registry
 
 [registries.custom-single-word-plugin] # registries other than crates.io
 credential-provider = "cargo-credential-example" # The credential provider for this registry.
@@ -116,16 +125,17 @@ credential-provider = ["cargo:token-from-stdout", "cargo-credential-example"] # 
 [registries.crates-io] # registries other than crates.io
 index = "https://github.com/rust-lang/crates.io-index" # URL of the registry index
 token = "00000000000000000000000000000000000" # authentication token for the registry
-protocol = "git"
+protocol = "sparse" # The protocol to use to access crates.io.
 
 [registry]
 default = "crates-io" # name of the default registry
 token = "00000000000000000000000000000000000" # authentication token for crates.io
 credential-provider = "cargo:token" # The credential provider for crates.io.
 global-credential-providers = ["cargo:token"] # The credential providers to use by default.
+# global-min-publish-age = "7 days" # The time span allowed for registry packages to use by default.
 
-[source.crates-io]
-replace-with = "vendored-sources"
+[source.crates-io] # source definition and replacement
+replace-with = "vendored-sources" # replace this source with the given named source
 
 [source."git+https://github.com/taiki-e/test-helper.git?rev=f38a7f5"]
 git = "https://github.com/taiki-e/test-helper.git"
@@ -154,12 +164,12 @@ rustflags = ["-Z", "panic-abort-tests"]
 [target.'thumbv8m.base-none-eabi']
 rustflags = ["-Z", "panic-abort-tests"]
 
-# [target.<triple>.<links>] # `links` build script override
+# [target.<tuple>.<links>] # `links` build script override
 # rustc-link-lib = ["foo"]
 # rustc-link-search = ["/path/to/foo"]
 # rustc-flags = "-L /some/path"
 # rustc-cfg = ['key="value"']
-# rustc-env = { key = "value" }
+# rustc-env = {key = "value"}
 # rustc-cdylib-link-arg = ["…"]
 # metadata_key1 = "value"
 # metadata_key2 = "value"
