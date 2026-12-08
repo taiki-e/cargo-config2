@@ -12,6 +12,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 ## [Unreleased]
 
+- Deprecate `walk::home_dir`. Use `std::env::home_dir` which has been [fixed in Rust 1.85](https://github.com/rust-lang/rust/pull/132515) and [no longer deprecated since Rust 1.87](https://github.com/rust-lang/rust/pull/137327) instead.
+
 ## [0.1.48] - 2026-12-08
 
 - Fix an issue where the handling of `\` differs from Cargo when resolving relative paths in non-Windows environments.

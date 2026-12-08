@@ -41,8 +41,12 @@ fn config_path(path: &Path) -> Option<PathBuf> {
     None
 }
 
-// This is okay even on Windows since Rust 1.85: https://github.com/rust-lang/rust/pull/132515
+// This is okay even on Windows since Rust 1.85: https://github.com/rust-lang/rust/pull/132515 / https://github.com/rust-lang/rust/pull/137327
 // TODO(semver): Remove this wrapper in next breaking release.
+#[deprecated(
+    note = "use std::env::home_dir which has been fixed in Rust 1.85 and no longer deprecated since Rust 1.87 instead",
+    since = "0.1.49"
+)]
 pub fn home_dir() -> Option<PathBuf> {
     #[allow(deprecated)]
     std::env::home_dir()
@@ -55,7 +59,9 @@ pub(crate) fn resolve_cargo_home(cwd: &Path, cargo_home: Option<&OsStr>) -> Opti
     // https://github.com/rust-lang/cargo/blob/0.100.0/crates/home/src/env.rs#L67
     match cargo_home.filter(|h| !h.is_empty()) {
         Some(home) => Some(cwd.join(home)),
-        None => Some(home_dir()?.join(".cargo")),
+        // This is okay even on Windows since Rust 1.85: https://github.com/rust-lang/rust/pull/132515 / https://github.com/rust-lang/rust/pull/137327
+        #[allow(deprecated)]
+        None => Some(std::env::home_dir()?.join(".cargo")),
     }
 }
 pub fn rustup_home_with_cwd(cwd: &Path) -> Option<PathBuf> {
@@ -69,7 +75,9 @@ pub fn rustup_home_with_cwd(cwd: &Path) -> Option<PathBuf> {
                 Some(cwd.join(home))
             }
         }
-        _ => Some(home_dir()?.join(".rustup")),
+        // This is okay even on Windows since Rust 1.85: https://github.com/rust-lang/rust/pull/132515
+        #[allow(deprecated)]
+        _ => Some(std::env::home_dir()?.join(".rustup")),
     }
 }
 
