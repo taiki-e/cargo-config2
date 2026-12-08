@@ -12,6 +12,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 ## [Unreleased]
 
+- Fix an issue where the handling of `\` differs from Cargo when resolving relative paths in non-Windows environments.
+
 ## [0.1.47] - 2026-12-08
 
 - Add `NetConfig::ssh`.
