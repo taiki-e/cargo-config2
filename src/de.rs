@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
-//! Cargo configuration that environment variables, config overrides, and
+//! Cargo configuration that environment variables, relative paths, config overrides, and
 //! target-specific configurations have not been resolved.
 
 #[path = "gen/de.rs"]
@@ -37,7 +37,7 @@ use crate::{
     walk,
 };
 
-/// Cargo configuration that environment variables, config overrides, and
+/// Cargo configuration that environment variables, relative paths, config overrides, and
 /// target-specific configurations have not been resolved.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
