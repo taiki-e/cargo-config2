@@ -10,8 +10,9 @@ use alloc::{
 use crate::{
     Color, Frequency, When,
     de::{
-        self, CredentialProvider, GlobalCredentialProviders, PathAndArgs, RegistriesProtocol,
-        VersionControlSoftware,
+        self, ConfigRootRelativePath, ConfigRootRelativePathTemplate,
+        ConfigRootRelativeProgramPath, CredentialProvider, GlobalCredentialProviders, PathAndArgs,
+        RegistriesProtocol, VersionControlSoftware,
     },
     error::{Context as _, Result},
     value::Value,
@@ -65,6 +66,9 @@ merge_non_container!(Frequency);
 merge_non_container!(When);
 merge_non_container!(RegistriesProtocol);
 merge_non_container!(CredentialProvider);
+merge_non_container!(ConfigRootRelativePath);
+merge_non_container!(ConfigRootRelativeProgramPath);
+merge_non_container!(ConfigRootRelativePathTemplate);
 merge_non_container!(PathAndArgs); // https://github.com/taiki-e/cargo-config2/issues/26
 
 fn merge_array<T>(this: &mut Vec<T>, mut low: Vec<T>) {

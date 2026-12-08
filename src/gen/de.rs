@@ -281,11 +281,6 @@ impl SetPath for crate::de::Flags {
         self.flags.set_path(path);
     }
 }
-impl SetPath for crate::de::ConfigRelativePath {
-    fn set_path(&mut self, path: &Path) {
-        self.0.set_path(path);
-    }
-}
 impl SetPath for crate::de::PathAndArgs {
     fn set_path(&mut self, path: &Path) {
         self.path.set_path(path);

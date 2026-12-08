@@ -63,9 +63,6 @@ assert_value!(crate ::de::When : Send & Sync & Unpin & UnwindSafe & RefUnwindSaf
 assert_value!(crate ::de::Frequency : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
 assert_value!(crate ::de::Flags : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
 assert_value!(
-    crate ::de::ConfigRelativePath : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
-);
-assert_value!(
     crate ::de::PathAndArgs : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
 assert_value!(crate ::de::StringList : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);

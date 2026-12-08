@@ -271,7 +271,7 @@ impl Config {
         let mut target_rustdocflags: Option<Flags> =
             target_config.as_mut().and_then(|c| c.rustdocflags.take());
         if let Some(linker) = cx.env_dyn(&format!("CARGO_TARGET_{target_u_upper}_LINKER"))? {
-            target_linker = Some(linker);
+            target_linker = Some(ConfigRootRelativeProgramPath(linker));
         }
         if let Some(runner) = cx.env_dyn(&format!("CARGO_TARGET_{target_u_upper}_RUNNER"))? {
             target_runner = Some(
@@ -410,22 +410,22 @@ pub struct BuildConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#buildrustc)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub rustc: Option<Value<String>>,
+    pub rustc: Option<ConfigRootRelativeProgramPath>,
     /// Sets a wrapper to execute instead of `rustc`.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#buildrustc-wrapper)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub rustc_wrapper: Option<Value<String>>,
+    pub rustc_wrapper: Option<ConfigRootRelativeProgramPath>,
     /// Sets a wrapper to execute instead of `rustc`, for workspace members only.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#buildrustc-workspace-wrapper)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub rustc_workspace_wrapper: Option<Value<String>>,
+    pub rustc_workspace_wrapper: Option<ConfigRootRelativeProgramPath>,
     /// Sets the executable to use for `rustdoc`.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#buildrustdoc)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub rustdoc: Option<Value<String>>,
+    pub rustdoc: Option<ConfigRootRelativeProgramPath>,
     /// The default target platform triples to compile to.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#buildtarget)
@@ -436,13 +436,13 @@ pub struct BuildConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#buildtarget)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub target_dir: Option<Value<String>>,
+    pub target_dir: Option<ConfigRootRelativePath>,
     /// The path to where all compiler intermediate artifacts are placed. The default if not
     /// specified is the value of build.target-dir
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#buildbuild-dir)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub build_dir: Option<Value<String>>,
+    pub build_dir: Option<ConfigRootRelativePathTemplate>,
     /// Extra command-line flags to pass to rustc. The value may be an array
     /// of strings or a space-separated string.
     ///
@@ -464,7 +464,7 @@ pub struct BuildConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#builddep-info-basedir)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub dep_info_basedir: Option<Value<String>>,
+    pub dep_info_basedir: Option<ConfigRootRelativePath>,
 
     // Resolve contexts. Completely ignored in serialization and deserialization.
     #[serde(skip)]
@@ -483,7 +483,7 @@ pub struct BuildConfig {
 pub struct TargetConfig {
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#targettriplelinker)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub linker: Option<Value<String>>,
+    pub linker: Option<ConfigRootRelativeProgramPath>,
     /// [reference (`target.<triple>.runner`)](https://doc.rust-lang.org/nightly/cargo/reference/config.html#targettriplerunner)
     ///
     /// [reference (`target.<cfg>.runner`)](https://doc.rust-lang.org/nightly/cargo/reference/config.html#targetcfgrunner)
@@ -559,7 +559,7 @@ pub struct DocConfig {
 pub enum EnvConfigValue {
     Value(String),
     Table {
-        value: Value<String>,
+        value: ConfigRootRelativePath,
         #[serde(skip_serializing_if = "Option::is_none")]
         force: Option<bool>,
         #[serde(skip_serializing_if = "Option::is_none")]
@@ -580,11 +580,12 @@ impl EnvConfigValue {
             Self::Value(v) => OsStr::new(v).into(),
             Self::Table { value, relative, .. } => {
                 if relative.unwrap_or(false) {
-                    if let Some(def) = &value.definition {
-                        return def.root(current_dir).join(&value.val).into_os_string().into();
-                    }
+                    return match value.resolve(current_dir) {
+                        Cow::Borrowed(v) => v.as_os_str().into(),
+                        Cow::Owned(v) => v.into_os_string().into(),
+                    };
                 }
-                OsStr::new(&value.val).into()
+                OsStr::new(&value.0.val).into()
             }
         }
     }
@@ -694,7 +695,7 @@ pub struct HttpConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#httpcainfo)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub cainfo: Option<Value<String>>,
+    pub cainfo: Option<ConfigRootRelativePath>,
     /// This determines whether or not TLS certificate revocation checks should be performed.
     /// This only works on Windows.
     ///
@@ -933,7 +934,7 @@ pub struct SourceConfigValue {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#sourcenamedirectory)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub directory: Option<Value<String>>,
+    pub directory: Option<ConfigRootRelativePath>,
     /// Sets the URL to use for a registry source.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#sourcenameregistry)
@@ -943,7 +944,7 @@ pub struct SourceConfigValue {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#sourcenamelocal-registry)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub local_registry: Option<Value<String>>,
+    pub local_registry: Option<ConfigRootRelativePath>,
     /// Sets the URL to use for a git source.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#sourcenamegit)
@@ -1485,38 +1486,52 @@ impl<'de> Deserialize<'de> for Flags {
     }
 }
 
-// https://github.com/rust-lang/cargo/blob/0.80.0/src/cargo/util/context/path.rs
-#[derive(Debug, Deserialize, PartialEq, Clone)]
-#[serde(transparent)]
-pub struct ConfigRelativePath(pub(crate) Value<String>);
+macro_rules! config_relative_path {
+    ($name:ident) => {
+        #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+        #[serde(transparent)]
+        pub struct $name(pub(crate) Value<String>);
+        impl $name {
+            /// Returns the underlying value.
+            pub fn value(&self) -> &Value<String> {
+                &self.0
+            }
+            /// Returns the raw underlying configuration value for this key.
+            pub fn raw_value(&self) -> &str {
+                &self.0.val
+            }
+        }
+        impl SetPath for $name {
+            fn set_path(&mut self, path: &Path) {
+                self.0.set_path(path);
+            }
+        }
+    };
+}
 
-impl ConfigRelativePath {
-    /// Returns the underlying value.
-    pub fn value(&self) -> &Value<String> {
-        &self.0
+config_relative_path!(ConfigRootRelativePath);
+impl ConfigRootRelativePath {
+    pub(crate) fn resolve(&self, current_dir: &Path) -> Cow<'_, Path> {
+        self.0.resolve_as_relative_path(current_dir)
     }
+}
 
-    /// Returns the raw underlying configuration value for this key.
-    pub fn raw_value(&self) -> &str {
-        &self.0.val
+config_relative_path!(ConfigRootRelativeProgramPath);
+impl ConfigRootRelativeProgramPath {
+    pub(crate) fn resolve(&self, current_dir: &Path) -> Cow<'_, Path> {
+        self.0.resolve_as_relative_program_path(current_dir)
     }
+}
 
-    // /// Resolves this configuration-relative path to an absolute path.
-    // ///
-    // /// This will always return an absolute path where it's relative to the
-    // /// location for configuration for this value.
-    // pub(crate) fn resolve_path(&self, current_dir: &Path) -> Cow<'_, Path> {
-    //     self.0.resolve_as_path(current_dir)
-    // }
-
-    /// Resolves this configuration-relative path to either an absolute path or
-    /// something appropriate to execute from `PATH`.
-    ///
-    /// Values which don't look like a filesystem path (don't contain `/` or
-    /// `\`) will be returned as-is, and everything else will fall through to an
-    /// absolute path.
-    pub(crate) fn resolve_program(&self, current_dir: &Path) -> Cow<'_, Path> {
-        self.0.resolve_as_program_path(current_dir)
+config_relative_path!(ConfigRootRelativePathTemplate);
+impl ConfigRootRelativePathTemplate {
+    pub(crate) fn partial_resolve(&self, current_dir: &Path) -> Cow<'_, Path> {
+        if self.0.val.starts_with("{workspace-root}")
+            || self.0.val.starts_with("{cargo-cache-home}")
+        {
+            return Path::new(&self.0.val).into();
+        }
+        self.0.resolve_as_relative_path(current_dir)
     }
 }
 
@@ -1526,7 +1541,7 @@ impl ConfigRelativePath {
 #[derive(Debug, Clone)]
 #[non_exhaustive]
 pub struct PathAndArgs {
-    pub path: ConfigRelativePath,
+    pub path: ConfigRootRelativeProgramPath,
     pub args: Vec<String>,
 
     // for merge
@@ -1553,7 +1568,7 @@ impl PathAndArgs {
         let mut iter = list.into_iter();
 
         Some(Self {
-            path: ConfigRelativePath(iter.next()?),
+            path: ConfigRootRelativeProgramPath(iter.next()?),
             args: iter.map(|v| v.val).collect(),
             deserialized_repr,
         })

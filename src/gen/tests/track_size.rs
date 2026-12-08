@@ -44,7 +44,6 @@ fn track_size() {
     write_size::<crate::de::When>(&mut out);
     write_size::<crate::de::Frequency>(&mut out);
     write_size::<crate::de::Flags>(&mut out);
-    write_size::<crate::de::ConfigRelativePath>(&mut out);
     write_size::<crate::de::PathAndArgs>(&mut out);
     write_size::<crate::de::StringList>(&mut out);
     write_size::<crate::de::StringOrArray>(&mut out);

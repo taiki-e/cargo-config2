@@ -9,10 +9,11 @@ use std::{
 
 use crate::{
     de::{
-        BuildConfig, CargoNewConfig, Config, CredentialProvider, DocConfig, Flags,
-        FutureIncompatReportConfig, GlobalCredentialProviders, HttpConfig, NetConfig, PathAndArgs,
-        ProgressConfig, RegistriesConfigValue, RegistryConfig, StringList, StringOrArray,
-        TermConfig, split_space_separated,
+        BuildConfig, CargoNewConfig, Config, ConfigRootRelativePath,
+        ConfigRootRelativePathTemplate, ConfigRootRelativeProgramPath, CredentialProvider,
+        DocConfig, Flags, FutureIncompatReportConfig, GlobalCredentialProviders, HttpConfig,
+        NetConfig, PathAndArgs, ProgressConfig, RegistriesConfigValue, RegistryConfig, StringList,
+        StringOrArray, TermConfig, split_space_separated,
     },
     error::{Context as _, Error, Result},
     resolve::ResolveContext,
@@ -192,9 +193,9 @@ impl BuildConfig {
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#buildrustc
         // See also https://github.com/taiki-e/cargo-llvm-cov/pull/180#discussion_r887904341.
         if let Some(rustc) = cx.env("RUSTC")? {
-            self.rustc = Some(rustc);
+            self.rustc = Some(ConfigRootRelativeProgramPath(rustc));
         } else if let Some(rustc) = cx.env("CARGO_BUILD_RUSTC")? {
-            self.rustc = Some(rustc);
+            self.rustc = Some(ConfigRootRelativeProgramPath(rustc));
         }
         // 1. RUSTC_WRAPPER
         // 2. build.rustc-wrapper (CARGO_BUILD_RUSTC_WRAPPER)
@@ -205,13 +206,13 @@ impl BuildConfig {
             if rustc_wrapper.val.is_empty() {
                 self.rustc_wrapper = None;
             } else {
-                self.rustc_wrapper = Some(rustc_wrapper);
+                self.rustc_wrapper = Some(ConfigRootRelativeProgramPath(rustc_wrapper));
             }
         } else if let Some(rustc_wrapper) = cx.env("CARGO_BUILD_RUSTC_WRAPPER")? {
             if rustc_wrapper.val.is_empty() {
                 self.rustc_wrapper = None;
             } else {
-                self.rustc_wrapper = Some(rustc_wrapper);
+                self.rustc_wrapper = Some(ConfigRootRelativeProgramPath(rustc_wrapper));
             }
         }
         // 1. RUSTC_WORKSPACE_WRAPPER
@@ -223,7 +224,8 @@ impl BuildConfig {
             if rustc_workspace_wrapper.val.is_empty() {
                 self.rustc_workspace_wrapper = None;
             } else {
-                self.rustc_workspace_wrapper = Some(rustc_workspace_wrapper);
+                self.rustc_workspace_wrapper =
+                    Some(ConfigRootRelativeProgramPath(rustc_workspace_wrapper));
             }
         } else if let Some(rustc_workspace_wrapper) =
             cx.env("CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER")?
@@ -231,16 +233,17 @@ impl BuildConfig {
             if rustc_workspace_wrapper.val.is_empty() {
                 self.rustc_workspace_wrapper = None;
             } else {
-                self.rustc_workspace_wrapper = Some(rustc_workspace_wrapper);
+                self.rustc_workspace_wrapper =
+                    Some(ConfigRootRelativeProgramPath(rustc_workspace_wrapper));
             }
         }
         // 1. RUSTDOC
         // 2. build.rustdoc (CARGO_BUILD_RUSTDOC)
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#buildrustdoc
         if let Some(rustdoc) = cx.env("RUSTDOC")? {
-            self.rustdoc = Some(rustdoc);
+            self.rustdoc = Some(ConfigRootRelativeProgramPath(rustdoc));
         } else if let Some(rustdoc) = cx.env("CARGO_BUILD_RUSTDOC")? {
-            self.rustdoc = Some(rustdoc);
+            self.rustdoc = Some(ConfigRootRelativeProgramPath(rustdoc));
         }
 
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#buildtarget
@@ -254,14 +257,14 @@ impl BuildConfig {
         // 2. CARGO_BUILD_TARGET_DIR
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#buildtarget
         if let Some(target_dir) = cx.env("CARGO_TARGET_DIR")? {
-            self.target_dir = Some(target_dir);
+            self.target_dir = Some(ConfigRootRelativePath(target_dir));
         } else if let Some(target_dir) = cx.env("CARGO_BUILD_TARGET_DIR")? {
-            self.target_dir = Some(target_dir);
+            self.target_dir = Some(ConfigRootRelativePath(target_dir));
         }
 
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#buildbuild-dir
         if let Some(build_dir) = cx.env("CARGO_BUILD_BUILD_DIR")? {
-            self.build_dir = Some(build_dir);
+            self.build_dir = Some(ConfigRootRelativePathTemplate(build_dir));
         }
 
         // 1. CARGO_ENCODED_RUSTFLAGS
@@ -320,7 +323,7 @@ impl BuildConfig {
 
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#builddep-info-basedir
         if let Some(dep_info_basedir) = cx.env("CARGO_BUILD_DEP_INFO_BASEDIR")? {
-            self.dep_info_basedir = Some(dep_info_basedir);
+            self.dep_info_basedir = Some(ConfigRootRelativePath(dep_info_basedir));
         }
 
         Ok(())
@@ -382,7 +385,7 @@ impl HttpConfig {
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#httpcainfo
         if let Some(cainfo) = cx.env("CARGO_HTTP_CAINFO")? {
-            self.cainfo = Some(cainfo);
+            self.cainfo = Some(ConfigRootRelativePath(cainfo));
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#httpcheck-revoke
         if let Some(check_revoke) = cx.env_parse("CARGO_HTTP_CHECK_REVOKE")? {
@@ -505,16 +508,21 @@ impl ProgressConfig {
 mod tests {
     use alloc::borrow::ToOwned as _;
 
-    use crate::{ResolveOptions, value::Value};
+    use crate::{ResolveOptions, de::ConfigRootRelativeProgramPath, value::Value};
 
     #[test]
     fn empty_string_wrapper_envs() {
         let env_list = [("RUSTC_WRAPPER", ""), ("RUSTC_WORKSPACE_WRAPPER", "")];
         let mut config = crate::de::BuildConfig::default();
         let cx = &ResolveOptions::default().env(env_list).into_context().unwrap();
-        config.rustc_wrapper = Some(Value { val: "rustc_wrapper".to_owned(), definition: None });
-        config.rustc_workspace_wrapper =
-            Some(Value { val: "rustc_workspace_wrapper".to_owned(), definition: None });
+        config.rustc_wrapper = Some(ConfigRootRelativeProgramPath(Value {
+            val: "rustc_wrapper".to_owned(),
+            definition: None,
+        }));
+        config.rustc_workspace_wrapper = Some(ConfigRootRelativeProgramPath(Value {
+            val: "rustc_workspace_wrapper".to_owned(),
+            definition: None,
+        }));
         config.apply_env(cx).unwrap();
         assert!(config.rustc_wrapper.is_none());
         assert!(config.rustc_workspace_wrapper.is_none());

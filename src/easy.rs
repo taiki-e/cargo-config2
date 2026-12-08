@@ -178,7 +178,7 @@ impl Config {
         for (k, v) in de.env {
             env.insert(k, EnvConfigValue::from_unresolved(v, &cx.current_dir));
         }
-        let http = HttpConfig::from_unresolved(de.http);
+        let http = HttpConfig::from_unresolved(de.http, &cx.current_dir);
         let mut registries = BTreeMap::new();
         for (k, v) in de.registries {
             registries.insert(
@@ -703,12 +703,11 @@ pub struct BuildConfig {
 impl BuildConfig {
     pub(crate) fn from_unresolved(de: de::BuildConfig, current_dir: &Path) -> Self {
         let jobs = de.jobs;
-        let rustc = de.rustc.map(|v| v.resolve_as_program_path(current_dir).into_owned());
-        let rustc_wrapper =
-            de.rustc_wrapper.map(|v| v.resolve_as_program_path(current_dir).into_owned());
+        let rustc = de.rustc.map(|v| v.resolve(current_dir).into_owned());
+        let rustc_wrapper = de.rustc_wrapper.map(|v| v.resolve(current_dir).into_owned());
         let rustc_workspace_wrapper =
-            de.rustc_workspace_wrapper.map(|v| v.resolve_as_program_path(current_dir).into_owned());
-        let rustdoc = de.rustdoc.map(|v| v.resolve_as_program_path(current_dir).into_owned());
+            de.rustc_workspace_wrapper.map(|v| v.resolve(current_dir).into_owned());
+        let rustdoc = de.rustdoc.map(|v| v.resolve(current_dir).into_owned());
         let target = de.target.map(|t| {
             t.as_array_no_split()
                 .iter()
@@ -721,14 +720,8 @@ impl BuildConfig {
                 })
                 .collect()
         });
-        let target_dir = de.target_dir.map(|v| v.resolve_as_path(current_dir).into_owned());
-        let build_dir = de.build_dir.map(|v| {
-            if v.val.starts_with("{workspace-root}") || v.val.starts_with("{cargo-cache-home}") {
-                return PathBuf::from(v.val);
-            }
-
-            v.resolve_as_path(current_dir).into_owned()
-        });
+        let target_dir = de.target_dir.map(|v| v.resolve(current_dir).into_owned());
+        let build_dir = de.build_dir.map(|v| v.partial_resolve(current_dir).into_owned());
         let de_rustflags = de.rustflags.clone();
         let rustflags =
             de.rustflags.map(|v| Flags { flags: v.flags.into_iter().map(|v| v.val).collect() });
@@ -736,8 +729,7 @@ impl BuildConfig {
         let rustdocflags =
             de.rustdocflags.map(|v| Flags { flags: v.flags.into_iter().map(|v| v.val).collect() });
         let incremental = de.incremental;
-        let dep_info_basedir =
-            de.dep_info_basedir.map(|v| v.resolve_as_path(current_dir).into_owned());
+        let dep_info_basedir = de.dep_info_basedir.map(|v| v.resolve(current_dir).into_owned());
         let override_target_rustflags = de.override_target_rustflags;
         let override_target_rustdocflags = de.override_target_rustdocflags;
         Self {
@@ -792,10 +784,10 @@ pub struct TargetConfig {
 
 impl TargetConfig {
     fn from_unresolved(de: de::TargetConfig, current_dir: &Path) -> Self {
-        let linker = de.linker.map(|v| v.resolve_as_program_path(current_dir).into_owned());
+        let linker = de.linker.map(|v| v.resolve(current_dir).into_owned());
         let runner = match de.runner {
             Some(v) => Some(PathAndArgs {
-                path: v.path.resolve_program(current_dir).into_owned(),
+                path: v.path.resolve(current_dir).into_owned(),
                 args: v.args.into_iter().map(OsString::from).collect(),
             }),
             None => None,
@@ -855,7 +847,7 @@ impl EnvConfigValue {
         match de {
             de::EnvConfigValue::Value(value) => Self { value: value.into(), force: false },
             de::EnvConfigValue::Table { value, force, .. } => {
-                Self { value: value.val.into(), force: force.unwrap_or(false) }
+                Self { value: value.0.val.into(), force: force.unwrap_or(false) }
             }
         }
     }
@@ -920,7 +912,7 @@ pub struct HttpConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#httpcainfo)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub cainfo: Option<String>,
+    pub cainfo: Option<PathBuf>,
     /// This determines whether or not TLS certificate revocation checks should be performed.
     /// This only works on Windows.
     ///
@@ -951,12 +943,12 @@ pub struct HttpConfig {
 }
 
 impl HttpConfig {
-    fn from_unresolved(de: de::HttpConfig) -> Self {
+    fn from_unresolved(de: de::HttpConfig, current_dir: &Path) -> Self {
         Self {
             debug: de.debug,
             proxy: de.proxy,
             timeout: de.timeout,
-            cainfo: de.cainfo.map(|v| v.val),
+            cainfo: de.cainfo.map(|v| v.resolve(current_dir).into_owned()),
             check_revoke: de.check_revoke,
             low_speed_limit: de.low_speed_limit,
             multiplexing: de.multiplexing,
@@ -1191,9 +1183,9 @@ pub struct SourceConfigValue {
 impl SourceConfigValue {
     fn from_unresolved(de: de::SourceConfigValue, current_dir: &Path) -> Self {
         let replace_with = de.replace_with;
-        let directory = de.directory.map(|v| v.resolve_as_path(current_dir).into_owned());
+        let directory = de.directory.map(|v| v.resolve(current_dir).into_owned());
         let registry = de.registry;
-        let local_registry = de.local_registry.map(|v| v.resolve_as_path(current_dir).into_owned());
+        let local_registry = de.local_registry.map(|v| v.resolve(current_dir).into_owned());
         let git = de.git;
         let branch = de.branch;
         let tag = de.tag;
@@ -1503,7 +1495,7 @@ impl PathAndArgs {
     }
     fn from_unresolved(de: de::PathAndArgs, current_dir: &Path) -> Self {
         Self {
-            path: de.path.resolve_program(current_dir).into_owned(),
+            path: de.path.resolve(current_dir).into_owned(),
             args: de.args.into_iter().map(OsString::from).collect(),
         }
     }

@@ -14,12 +14,15 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 - Change types of the follwing fields to match Cargo:
   - `HttpConfig::timeout`: from `Option<u32>` to `Option<u64>`
+  - `HttpConfig::cainfo`: from `Option<String>` to `Option<PathBuf>`
   - `ProgressConfig::width` from `Option<u32>` to `Option<usize>`
 
 - Changes that only affect the `de` module:
   - Remove `de::Value<>` wrapping from fields with types other than paths, executable names, path templates, and build targets.
 
    The crate-root and the `de` module's `CargoNewConfig`, `FutureIncompatReportConfig`, `NetConfig`, `SshConfig`, `TermConfig`, and `ProgressConfig`, are now the same type.
+
+  - Replace `de::Value<>` wrapping for paths, executable names, path templates, with `de::{ConfigRootRelativePath,ConfigRootRelativeProgramPath,ConfigRootRelativePathTemplate}`.
 
 - Remove deprecated APIs:
   - `TermProgressConfig` and `de::TermProgress`: Use `ProgressConfig` instead.

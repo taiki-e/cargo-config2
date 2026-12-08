@@ -31,7 +31,7 @@ impl Value<String> {
     pub(crate) fn parse<T: FromStr>(self) -> Result<Value<T>, T::Err> {
         Ok(Value { val: self.val.parse()?, definition: self.definition })
     }
-    pub(crate) fn resolve_as_program_path(&self, current_dir: &Path) -> Cow<'_, Path> {
+    pub(crate) fn resolve_as_relative_program_path(&self, current_dir: &Path) -> Cow<'_, Path> {
         // https://github.com/rust-lang/cargo/blob/b9a65911cdadac467581a466f150bfd7da16eaf4/crates/cargo-util-config/src/schema.rs#L1195
         match &self.definition {
             Some(def)
@@ -43,7 +43,7 @@ impl Value<String> {
             _ => Path::new(&self.val).into(),
         }
     }
-    pub(crate) fn resolve_as_path(&self, current_dir: &Path) -> Cow<'_, Path> {
+    pub(crate) fn resolve_as_relative_path(&self, current_dir: &Path) -> Cow<'_, Path> {
         match &self.definition {
             Some(def) if !Path::new(&self.val).is_absolute() => {
                 def.root(current_dir).join(&self.val).into()
