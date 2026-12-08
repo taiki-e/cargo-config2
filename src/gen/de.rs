@@ -12,13 +12,13 @@ impl Merge for crate::de::Config {
         Merge::merge(&mut self.build, low.build, force)?;
         Merge::merge(&mut self.credential_alias, low.credential_alias, force)?;
         Merge::merge(&mut self.doc, low.doc, force)?;
+        Merge::merge(&mut self.cargo_new, low.cargo_new, force)?;
         Merge::merge(&mut self.env, low.env, force)?;
         Merge::merge(
             &mut self.future_incompat_report,
             low.future_incompat_report,
             force,
         )?;
-        Merge::merge(&mut self.cargo_new, low.cargo_new, force)?;
         Merge::merge(&mut self.http, low.http, force)?;
         Merge::merge(&mut self.net, low.net, force)?;
         Merge::merge(&mut self.registries, low.registries, force)?;
@@ -35,9 +35,9 @@ impl SetPath for crate::de::Config {
         self.build.set_path(path);
         self.credential_alias.set_path(path);
         self.doc.set_path(path);
+        self.cargo_new.set_path(path);
         self.env.set_path(path);
         self.future_incompat_report.set_path(path);
-        self.cargo_new.set_path(path);
         self.http.set_path(path);
         self.net.set_path(path);
         self.registries.set_path(path);

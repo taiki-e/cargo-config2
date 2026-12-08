@@ -68,6 +68,12 @@ pub struct Config {
     #[serde(default)]
     #[serde(skip_serializing_if = "DocConfig::is_none")]
     pub doc: DocConfig,
+    /// The `[cargo-new]` table.
+    ///
+    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#cargo-new)
+    #[serde(default)]
+    #[serde(skip_serializing_if = "CargoNewConfig::is_none")]
+    pub cargo_new: CargoNewConfig,
     /// The `[env]` table.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#env)
@@ -80,12 +86,7 @@ pub struct Config {
     #[serde(default)]
     #[serde(skip_serializing_if = "FutureIncompatReportConfig::is_none")]
     pub future_incompat_report: FutureIncompatReportConfig,
-    /// The `[cargo-new]` table.
-    ///
-    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#cargo-new)
-    #[serde(default)]
-    #[serde(skip_serializing_if = "CargoNewConfig::is_none")]
-    pub cargo_new: CargoNewConfig,
+    // TODO: cache
     /// The `[http]` table.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#http)
@@ -101,6 +102,7 @@ pub struct Config {
     pub net: NetConfig,
     // TODO: patch
     // TODO: profile
+    // TODO: resolver
     /// The `[registries]` table.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#registries)
