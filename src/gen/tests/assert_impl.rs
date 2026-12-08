@@ -31,6 +31,7 @@ assert_value!(
 );
 assert_value!(crate ::de::HttpConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
 assert_value!(crate ::de::NetConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
+assert_value!(crate ::de::SshConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
 assert_value!(
     crate ::de::RegistriesConfigValue : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
@@ -98,6 +99,9 @@ assert_value!(
 );
 assert_value!(
     crate ::easy::NetConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
+);
+assert_value!(
+    crate ::easy::SshConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
 assert_value!(
     crate ::easy::RegistriesConfigValue : Send & Sync & Unpin & UnwindSafe &

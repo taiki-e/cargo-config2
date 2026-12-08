@@ -108,8 +108,8 @@ pub use self::{
     easy::{
         BuildConfig, CargoNewConfig, Config, CredentialProvider, DocConfig, EnvConfigValue, Flags,
         FutureIncompatReportConfig, GlobalCredentialProviders, HttpConfig, NetConfig, PathAndArgs,
-        RegistriesConfigValue, RegistryConfig, SourceConfigValue, StringList, TargetConfig,
-        TermConfig, TermProgressConfig,
+        RegistriesConfigValue, RegistryConfig, SourceConfigValue, SshConfig, StringList,
+        TargetConfig, TermConfig, TermProgressConfig,
     },
     error::Error,
     resolve::{CargoVersion, ResolveOptions, RustcVersion, TargetTriple, TargetTripleRef},

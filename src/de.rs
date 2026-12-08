@@ -750,6 +750,20 @@ pub struct NetConfig {
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#netoffline)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub offline: Option<Value<bool>>,
+    #[serde(default)]
+    #[serde(skip_serializing_if = "SshConfig::is_none")]
+    pub ssh: SshConfig,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+#[non_exhaustive]
+pub struct SshConfig {
+    /// A list of SSH host keys that should be accepted as valid when connecting to an SSH server (such as for SSH git dependencies).
+    ///
+    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#netsshknown-hosts)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub known_hosts: Option<Vec<Value<String>>>,
 }
 
 /// A value of the `[registries]` table.

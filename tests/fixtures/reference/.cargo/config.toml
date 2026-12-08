@@ -74,8 +74,8 @@ retry = 3 # network retries
 git-fetch-with-cli = true # use the `git` executable for git operations
 offline = true # do not access the network
 
-# [net.ssh]
-# known-hosts = ["..."] # known SSH host keys
+[net.ssh]
+known-hosts = ["example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFO4Q5T0UV0SQevair9PFwoxY9dl4pQl3u5phoqJH3cF"] # known SSH host keys
 
 # [patch.<registry>]
 # # Same keys as for [patch] in Cargo.toml

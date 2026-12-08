@@ -1031,6 +1031,9 @@ pub struct NetConfig {
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#netoffline)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub offline: Option<bool>,
+    #[serde(default)]
+    #[serde(skip_serializing_if = "SshConfig::is_none")]
+    pub ssh: SshConfig,
 }
 
 impl NetConfig {
@@ -1038,8 +1041,25 @@ impl NetConfig {
         let retry = de.retry.map(|v| v.val);
         let git_fetch_with_cli = de.git_fetch_with_cli.map(|v| v.val);
         let offline = de.offline.map(|v| v.val);
-        Self { retry, git_fetch_with_cli, offline }
+        let ssh = SshConfig {
+            known_hosts: de
+                .ssh
+                .known_hosts
+                .map(|known_hosts| known_hosts.into_iter().map(|v| v.val).collect()),
+        };
+        Self { retry, git_fetch_with_cli, offline, ssh }
     }
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+#[serde(rename_all = "kebab-case")]
+#[non_exhaustive]
+pub struct SshConfig {
+    /// A list of SSH host keys that should be accepted as valid when connecting to an SSH server (such as for SSH git dependencies).
+    ///
+    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#netsshknown-hosts)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub known_hosts: Option<Vec<String>>,
 }
 
 /// A value of the `[registries]` table.

@@ -72,6 +72,12 @@ fn merge_array<T>(this: &mut Vec<T>, mut low: Vec<T>) {
     *this = low;
 }
 
+impl<T> Merge for Vec<T> {
+    fn merge(&mut self, low: Self, _force: bool) -> Result<()> {
+        merge_array(self, low);
+        Ok(())
+    }
+}
 impl Merge for GlobalCredentialProviders {
     fn merge(&mut self, low: Self, _force: bool) -> Result<()> {
         merge_array(&mut self.0, low.0);

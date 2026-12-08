@@ -180,6 +180,7 @@ impl Merge for crate::de::NetConfig {
         Merge::merge(&mut self.retry, low.retry, force)?;
         Merge::merge(&mut self.git_fetch_with_cli, low.git_fetch_with_cli, force)?;
         Merge::merge(&mut self.offline, low.offline, force)?;
+        Merge::merge(&mut self.ssh, low.ssh, force)?;
         Ok(())
     }
 }
@@ -188,6 +189,18 @@ impl SetPath for crate::de::NetConfig {
         self.retry.set_path(path);
         self.git_fetch_with_cli.set_path(path);
         self.offline.set_path(path);
+        self.ssh.set_path(path);
+    }
+}
+impl Merge for crate::de::SshConfig {
+    fn merge(&mut self, low: Self, force: bool) -> Result<()> {
+        Merge::merge(&mut self.known_hosts, low.known_hosts, force)?;
+        Ok(())
+    }
+}
+impl SetPath for crate::de::SshConfig {
+    fn set_path(&mut self, path: &Path) {
+        self.known_hosts.set_path(path);
     }
 }
 impl Merge for crate::de::RegistriesConfigValue {

@@ -122,8 +122,8 @@ fn assert_reference_example(de: fn(&Path, ResolveOptions) -> Result<Config, Erro
     assert_eq!(config.net.retry, Some(3));
     assert_eq!(config.net.git_fetch_with_cli, Some(true));
     assert_eq!(config.net.offline, Some(true));
-    // TODO
     // [net.ssh]
+    assert_eq!(config.net.ssh.known_hosts, Some(vec!["example.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFO4Q5T0UV0SQevair9PFwoxY9dl4pQl3u5phoqJH3cF".to_owned()]));
 
     // TODO
     // [patch.<registry>]

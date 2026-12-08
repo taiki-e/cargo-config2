@@ -30,6 +30,7 @@ fn track_size() {
     write_size::<crate::de::VersionControlSoftware>(&mut out);
     write_size::<crate::de::HttpConfig>(&mut out);
     write_size::<crate::de::NetConfig>(&mut out);
+    write_size::<crate::de::SshConfig>(&mut out);
     write_size::<crate::de::RegistriesConfigValue>(&mut out);
     write_size::<crate::de::RegistriesProtocol>(&mut out);
     write_size::<crate::de::RegistryConfig>(&mut out);
@@ -56,6 +57,7 @@ fn track_size() {
     write_size::<crate::easy::CargoNewConfig>(&mut out);
     write_size::<crate::easy::HttpConfig>(&mut out);
     write_size::<crate::easy::NetConfig>(&mut out);
+    write_size::<crate::easy::SshConfig>(&mut out);
     write_size::<crate::easy::RegistriesConfigValue>(&mut out);
     write_size::<crate::easy::RegistryConfig>(&mut out);
     write_size::<crate::easy::SourceConfigValue>(&mut out);

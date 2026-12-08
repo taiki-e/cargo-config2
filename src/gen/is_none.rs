@@ -40,7 +40,12 @@ impl crate::easy::HttpConfig {
 impl crate::easy::NetConfig {
     pub(crate) fn is_none(&self) -> bool {
         self.retry.is_none() && self.git_fetch_with_cli.is_none()
-            && self.offline.is_none()
+            && self.offline.is_none() && self.ssh.is_none()
+    }
+}
+impl crate::easy::SshConfig {
+    pub(crate) fn is_none(&self) -> bool {
+        self.known_hosts.is_none()
     }
 }
 impl crate::easy::RegistryConfig {
@@ -97,7 +102,12 @@ impl crate::de::HttpConfig {
 impl crate::de::NetConfig {
     pub(crate) fn is_none(&self) -> bool {
         self.retry.is_none() && self.git_fetch_with_cli.is_none()
-            && self.offline.is_none()
+            && self.offline.is_none() && self.ssh.is_none()
+    }
+}
+impl crate::de::SshConfig {
+    pub(crate) fn is_none(&self) -> bool {
+        self.known_hosts.is_none()
     }
 }
 impl crate::de::RegistryConfig {
