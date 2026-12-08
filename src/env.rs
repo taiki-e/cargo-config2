@@ -65,6 +65,7 @@ impl Config {
                             index,
                             token: None,
                             credential_provider: None,
+                            min_publish_age: None,
                             protocol: None,
                         });
                     }
@@ -78,6 +79,7 @@ impl Config {
                             index: None,
                             token,
                             credential_provider: None,
+                            min_publish_age: None,
                             protocol: None,
                         });
                     }
@@ -93,6 +95,22 @@ impl Config {
                             index: None,
                             token: None,
                             credential_provider,
+                            min_publish_age: None,
+                            protocol: None,
+                        });
+                    }
+                } else if k == "MIN_PUBLISH_AGE" {
+                    let v = v.to_str().ok_or_else(error_env_not_unicode)?;
+                    let min_publish_age =
+                        Some(Value { val: v.to_owned(), definition: definition() });
+                    if let Some(registries_config_value) = self.registries.get_mut(k) {
+                        registries_config_value.min_publish_age = min_publish_age;
+                    } else {
+                        self.registries.insert(k.to_owned(), RegistriesConfigValue {
+                            index: None,
+                            token: None,
+                            credential_provider: None,
+                            min_publish_age,
                             protocol: None,
                         });
                     }
@@ -108,6 +126,7 @@ impl Config {
                             index: None,
                             token: None,
                             credential_provider: None,
+                            min_publish_age: None,
                             protocol,
                         });
                     }
@@ -399,6 +418,10 @@ impl RegistryConfig {
                 split_space_separated(&global_credential_providers.val),
                 global_credential_providers.definition.as_ref(),
             )?;
+        }
+        // https://doc.rust-lang.org/nightly/cargo/reference/config.html#registryglobal-min-publish-age
+        if let Some(global_min_publish_age) = cx.env("CARGO_REGISTRY_GLOBAL_MIN_PUBLISH_AGE")? {
+            self.global_min_publish_age = Some(global_min_publish_age);
         }
         Ok(())
     }

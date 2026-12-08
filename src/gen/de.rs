@@ -195,6 +195,7 @@ impl Merge for crate::de::RegistriesConfigValue {
         Merge::merge(&mut self.index, low.index, force)?;
         Merge::merge(&mut self.token, low.token, force)?;
         Merge::merge(&mut self.credential_provider, low.credential_provider, force)?;
+        Merge::merge(&mut self.min_publish_age, low.min_publish_age, force)?;
         Merge::merge(&mut self.protocol, low.protocol, force)?;
         Ok(())
     }
@@ -204,6 +205,7 @@ impl SetPath for crate::de::RegistriesConfigValue {
         self.index.set_path(path);
         self.token.set_path(path);
         self.credential_provider.set_path(path);
+        self.min_publish_age.set_path(path);
         self.protocol.set_path(path);
     }
 }
@@ -217,6 +219,11 @@ impl Merge for crate::de::RegistryConfig {
             low.global_credential_providers,
             force,
         )?;
+        Merge::merge(
+            &mut self.global_min_publish_age,
+            low.global_min_publish_age,
+            force,
+        )?;
         Ok(())
     }
 }
@@ -226,6 +233,7 @@ impl SetPath for crate::de::RegistryConfig {
         self.credential_provider.set_path(path);
         self.token.set_path(path);
         self.global_credential_providers.set_path(path);
+        self.global_min_publish_age.set_path(path);
     }
 }
 impl Merge for crate::de::SourceConfigValue {

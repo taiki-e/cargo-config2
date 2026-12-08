@@ -778,6 +778,12 @@ pub struct RegistriesConfigValue {
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#registriesnamecredential-provider)
     #[serde(skip_serializing_if = "Option::is_none")]
     pub credential_provider: Option<CredentialProvider>,
+    /// Specifies the minimum timespan since a version’s pubtime that may be considered for
+    /// `resolver.incompatible-publish-age` for packages from this registry.
+    ///
+    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#registriesnamemin-publish-age)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub min_publish_age: Option<Value<String>>,
     /// Specifies the protocol used to access crates.io.
     /// Not allowed for any registries besides crates.io.
     ///
@@ -788,7 +794,7 @@ pub struct RegistriesConfigValue {
 
 impl fmt::Debug for RegistriesConfigValue {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let Self { index, credential_provider, token, protocol } = self;
+        let Self { index, token, credential_provider, min_publish_age, protocol } = self;
         let redacted_token = token
             .as_ref()
             .map(|token| Value { val: "[REDACTED]", definition: token.definition.clone() });
@@ -796,6 +802,7 @@ impl fmt::Debug for RegistriesConfigValue {
             .field("index", &index)
             .field("token", &redacted_token)
             .field("credential_provider", credential_provider)
+            .field("min_publish_age", &min_publish_age)
             .field("protocol", &protocol)
             .finish()
     }
@@ -869,11 +876,23 @@ pub struct RegistryConfig {
     #[serde(default)]
     #[serde(skip_serializing_if = "GlobalCredentialProviders::is_none")]
     pub global_credential_providers: GlobalCredentialProviders,
+    /// Specifies the global minimum timespan since a version’s pubtime that it may be considered for
+    /// `resolver.incompatible-publish-age` for packages.
+    ///
+    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#registryglobal-min-publish-age)
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub global_min_publish_age: Option<Value<String>>,
 }
 
 impl fmt::Debug for RegistryConfig {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let Self { default, credential_provider, token, global_credential_providers } = self;
+        let Self {
+            default,
+            credential_provider,
+            token,
+            global_credential_providers,
+            global_min_publish_age,
+        } = self;
         let redacted_token = token
             .as_ref()
             .map(|token| Value { val: "[REDACTED]", definition: token.definition.clone() });
@@ -882,6 +901,7 @@ impl fmt::Debug for RegistryConfig {
             .field("credential_provider", credential_provider)
             .field("token", &redacted_token)
             .field("global_credential_providers", global_credential_providers)
+            .field("global_min_publish_age", global_min_publish_age)
             .finish()
     }
 }

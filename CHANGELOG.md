@@ -12,6 +12,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 ## [Unreleased]
 
+- Add `RegistriesConfigValue::min_publish_age` and `RegistryConfig::global_min_publish_age` supported Cargo 1.100.
+
 ## [0.1.46] - 2026-12-06
 
 - Add `Config::current_dir`.

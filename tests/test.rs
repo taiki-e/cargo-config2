@@ -141,6 +141,7 @@ fn assert_reference_example(de: fn(&Path, ResolveOptions) -> Result<Config, Erro
         config.registries["custom-token"].credential_provider,
         Some(CredentialProvider::CargoToken),
     );
+    assert_eq!(config.registries["custom-token"].min_publish_age.as_deref(), Some("7 days"));
     assert_eq!(config.registries["custom-token"].protocol, None);
     assert_eq!(
         config.registries["custom-single-word-plugin"].credential_provider,
@@ -179,6 +180,7 @@ fn assert_reference_example(de: fn(&Path, ResolveOptions) -> Result<Config, Erro
     assert_eq!(config.registry.global_credential_providers.as_ref(), [
         CredentialProvider::CargoToken
     ]);
+    assert_eq!(config.registry.global_min_publish_age.as_deref(), Some("7 days"));
 
     // [source.<name>]
     assert_eq!(config.source["vendored-sources"].directory, Some(dir.join("vendor")));

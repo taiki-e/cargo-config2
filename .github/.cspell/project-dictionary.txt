@@ -10,7 +10,9 @@ fxsr
 Libsecret
 nacl
 pijul
+pubtime
 rumprun
+timespan
 unikraft
 USERPROFILE
 Wincred
