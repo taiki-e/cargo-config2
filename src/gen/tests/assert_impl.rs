@@ -88,20 +88,7 @@ assert_value!(
     crate ::easy::EnvConfigValue : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
 assert_value!(
-    crate ::easy::FutureIncompatReportConfig : Send & Sync & Unpin & UnwindSafe &
-    RefUnwindSafe
-);
-assert_value!(
-    crate ::easy::CargoNewConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
-);
-assert_value!(
     crate ::easy::HttpConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
-);
-assert_value!(
-    crate ::easy::NetConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
-);
-assert_value!(
-    crate ::easy::SshConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
 assert_value!(
     crate ::easy::RegistriesConfigValue : Send & Sync & Unpin & UnwindSafe &
@@ -119,12 +106,6 @@ assert_value!(
 );
 assert_value!(
     crate ::easy::CredentialProvider : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
-);
-assert_value!(
-    crate ::easy::TermConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
-);
-assert_value!(
-    crate ::easy::ProgressConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
 assert_value!(crate ::easy::Flags : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
 assert_value!(

@@ -53,18 +53,12 @@ fn track_size() {
     write_size::<crate::easy::TargetConfig>(&mut out);
     write_size::<crate::easy::DocConfig>(&mut out);
     write_size::<crate::easy::EnvConfigValue>(&mut out);
-    write_size::<crate::easy::FutureIncompatReportConfig>(&mut out);
-    write_size::<crate::easy::CargoNewConfig>(&mut out);
     write_size::<crate::easy::HttpConfig>(&mut out);
-    write_size::<crate::easy::NetConfig>(&mut out);
-    write_size::<crate::easy::SshConfig>(&mut out);
     write_size::<crate::easy::RegistriesConfigValue>(&mut out);
     write_size::<crate::easy::RegistryConfig>(&mut out);
     write_size::<crate::easy::SourceConfigValue>(&mut out);
     write_size::<crate::easy::GlobalCredentialProviders>(&mut out);
     write_size::<crate::easy::CredentialProvider>(&mut out);
-    write_size::<crate::easy::TermConfig>(&mut out);
-    write_size::<crate::easy::ProgressConfig>(&mut out);
     write_size::<crate::easy::Flags>(&mut out);
     write_size::<crate::easy::PathAndArgs>(&mut out);
     write_size::<crate::easy::StringList>(&mut out);

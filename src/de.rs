@@ -405,7 +405,7 @@ pub struct BuildConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#buildjobs)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub jobs: Option<Value<i32>>,
+    pub jobs: Option<i32>,
     /// Sets the executable to use for `rustc`.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#buildrustc)
@@ -459,7 +459,7 @@ pub struct BuildConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#buildincremental)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub incremental: Option<Value<bool>>,
+    pub incremental: Option<bool>,
     /// Strips the given path prefix from dep info file paths.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#builddep-info-basedir)
@@ -557,13 +557,13 @@ pub struct DocConfig {
 #[serde(untagged)]
 #[non_exhaustive]
 pub enum EnvConfigValue {
-    Value(Value<String>),
+    Value(String),
     Table {
         value: Value<String>,
         #[serde(skip_serializing_if = "Option::is_none")]
-        force: Option<Value<bool>>,
+        force: Option<bool>,
         #[serde(skip_serializing_if = "Option::is_none")]
-        relative: Option<Value<bool>>,
+        relative: Option<bool>,
     },
 }
 
@@ -577,9 +577,9 @@ impl EnvConfigValue {
 
     pub(crate) fn resolve(&self, current_dir: &Path) -> Cow<'_, OsStr> {
         match self {
-            Self::Value(v) => OsStr::new(&v.val).into(),
+            Self::Value(v) => OsStr::new(v).into(),
             Self::Table { value, relative, .. } => {
-                if relative.as_ref().is_some_and(|v| v.val) {
+                if relative.unwrap_or(false) {
                     if let Some(def) = &value.definition {
                         return def.root(current_dir).join(&value.val).into_os_string().into();
                     }
@@ -601,7 +601,7 @@ pub struct FutureIncompatReportConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#future-incompat-reportfrequency)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub frequency: Option<Value<Frequency>>,
+    pub frequency: Option<Frequency>,
 }
 
 /// The `[cargo-new]` table.
@@ -615,7 +615,7 @@ pub struct CargoNewConfig {
     /// Valid values are git, hg (for Mercurial), pijul, fossil or none to disable this behavior.
     /// Defaults to git, or none if already inside a VCS repository. Can be overridden with the --vcs CLI option.
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub vcs: Option<Value<VersionControlSoftware>>,
+    pub vcs: Option<VersionControlSoftware>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -675,7 +675,7 @@ pub struct HttpConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#httpdebug)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub debug: Option<Value<bool>>,
+    pub debug: Option<bool>,
     /// Sets an HTTP and HTTPS proxy to use. The format is in libcurl format as in `[protocol://]host[:port]`.
     /// If not set, Cargo will also check the http.proxy setting in your global git configuration.
     /// If none of those are set, the HTTPS_PROXY or https_proxy environment variables set the proxy for HTTPS requests,
@@ -683,13 +683,13 @@ pub struct HttpConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#httpproxy)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub proxy: Option<Value<String>>,
+    pub proxy: Option<String>,
     /// Sets the timeout for each HTTP request, in seconds.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#httptimeout)
     #[serde(skip_serializing_if = "Option::is_none")]
     // TODO(semver): Use u64
-    pub timeout: Option<Value<u32>>,
+    pub timeout: Option<u32>,
     /// Path to a Certificate Authority (CA) bundle file, used to verify TLS certificates.
     /// If not specified, Cargo attempts to use the system certificates.
     ///
@@ -701,7 +701,7 @@ pub struct HttpConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#httpcheck-revoke)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub check_revoke: Option<Value<bool>>,
+    pub check_revoke: Option<bool>,
     // TODO: handle ssl-version
     /// This setting controls timeout behavior for slow connections.
     /// If the average transfer speed in bytes per second is below the given value
@@ -709,20 +709,20 @@ pub struct HttpConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#httplow-speed-limit)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub low_speed_limit: Option<Value<u32>>,
+    pub low_speed_limit: Option<u32>,
     /// When true, Cargo will attempt to use the HTTP2 protocol with multiplexing.
     /// This allows multiple requests to use the same connection, usually improving performance when fetching multiple files.
     /// If false, Cargo will use HTTP 1.1 without pipelining.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#httpmultiplexing)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub multiplexing: Option<Value<bool>>,
+    pub multiplexing: Option<bool>,
     /// Specifies a custom user-agent header to use.
     /// The default if not specified is a string that includes Cargo's version.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#httpuser-agent)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub user_agent: Option<Value<String>>,
+    pub user_agent: Option<String>,
 }
 
 /// The `[net]` table.
@@ -736,14 +736,14 @@ pub struct NetConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#netretry)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub retry: Option<Value<u32>>,
+    pub retry: Option<u32>,
     /// If this is `true`, then Cargo will use the `git` executable to fetch
     /// registry indexes and git dependencies. If `false`, then it uses a
     /// built-in `git` library.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#netgit-fetch-with-cli)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub git_fetch_with_cli: Option<Value<bool>>,
+    pub git_fetch_with_cli: Option<bool>,
     /// If this is `true`, then Cargo will avoid accessing the network, and
     /// attempt to proceed with locally cached data. If `false`, Cargo will
     /// access the network as needed, and generate an error if it encounters a
@@ -751,7 +751,7 @@ pub struct NetConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#netoffline)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub offline: Option<Value<bool>>,
+    pub offline: Option<bool>,
     #[serde(default)]
     #[serde(skip_serializing_if = "SshConfig::is_none")]
     pub ssh: SshConfig,
@@ -765,7 +765,7 @@ pub struct SshConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#netsshknown-hosts)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub known_hosts: Option<Vec<Value<String>>>,
+    pub known_hosts: Option<Vec<String>>,
 }
 
 /// A value of the `[registries]` table.
@@ -779,7 +779,7 @@ pub struct RegistriesConfigValue {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#registriesnameindex)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub index: Option<Value<String>>,
+    pub index: Option<String>,
     /// Specifies the authentication token for the given registry.
     ///
     /// Note: This library does not read any values in the
@@ -788,7 +788,7 @@ pub struct RegistriesConfigValue {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#registriesnametoken)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub token: Option<Value<String>>,
+    pub token: Option<String>,
     /// Specifies the credential provider for the given registry.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#registriesnamecredential-provider)
@@ -799,21 +799,19 @@ pub struct RegistriesConfigValue {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#registriesnamemin-publish-age)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub min_publish_age: Option<Value<String>>,
+    pub min_publish_age: Option<String>,
     /// Specifies the protocol used to access crates.io.
     /// Not allowed for any registries besides crates.io.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#registriescrates-ioprotocol)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub protocol: Option<Value<RegistriesProtocol>>,
+    pub protocol: Option<RegistriesProtocol>,
 }
 
 impl fmt::Debug for RegistriesConfigValue {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let Self { index, token, credential_provider, min_publish_age, protocol } = self;
-        let redacted_token = token
-            .as_ref()
-            .map(|token| Value { val: "[REDACTED]", definition: token.definition.clone() });
+        let redacted_token = token.as_ref().map(|_| "[REDACTED]");
         f.debug_struct("RegistriesConfigValue")
             .field("index", &index)
             .field("token", &redacted_token)
@@ -865,7 +863,7 @@ pub struct RegistryConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#registrydefault)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub default: Option<Value<String>>,
+    pub default: Option<String>,
     /// Specifies the credential provider for crates.io. If not set, the providers in
     /// [`registry.global-credential-providers`]((https://doc.rust-lang.org/nightly/cargo/reference/config.html#registryglobal-credential-providers))
     /// will be used.
@@ -881,7 +879,7 @@ pub struct RegistryConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#registrytoken)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub token: Option<Value<String>>,
+    pub token: Option<String>,
     /// Specifies the list of global credential providers.
     /// If credential provider is not set for a specific registry using
     /// [`registries.<name>.credential-provider`](https://doc.rust-lang.org/nightly/cargo/reference/config.html#registriesnamecredential-provider),
@@ -897,7 +895,7 @@ pub struct RegistryConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#registryglobal-min-publish-age)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub global_min_publish_age: Option<Value<String>>,
+    pub global_min_publish_age: Option<String>,
 }
 
 impl fmt::Debug for RegistryConfig {
@@ -909,9 +907,7 @@ impl fmt::Debug for RegistryConfig {
             global_credential_providers,
             global_min_publish_age,
         } = self;
-        let redacted_token = token
-            .as_ref()
-            .map(|token| Value { val: "[REDACTED]", definition: token.definition.clone() });
+        let redacted_token = token.as_ref().map(|_| "[REDACTED]");
         f.debug_struct("RegistryConfig")
             .field("default", &default)
             .field("credential_provider", credential_provider)
@@ -933,7 +929,7 @@ pub struct SourceConfigValue {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#sourcenamereplace-with)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub replace_with: Option<Value<String>>,
+    pub replace_with: Option<String>,
     /// Sets the path to a directory to use as a directory source.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#sourcenamedirectory)
@@ -943,7 +939,7 @@ pub struct SourceConfigValue {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#sourcenameregistry)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub registry: Option<Value<String>>,
+    pub registry: Option<String>,
     /// Sets the path to a directory to use as a local registry source.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#sourcenamelocal-registry)
@@ -953,25 +949,25 @@ pub struct SourceConfigValue {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#sourcenamegit)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub git: Option<Value<String>>,
+    pub git: Option<String>,
     /// Sets the branch name to use for a git repository.
     /// If none of branch, tag, or rev is set, defaults to the master branch.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#sourcenamebranch)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub branch: Option<Value<String>>,
+    pub branch: Option<String>,
     /// Sets the tag name to use for a git repository.
     /// If none of branch, tag, or rev is set, defaults to the master branch.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#sourcenametag)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub tag: Option<Value<String>>,
+    pub tag: Option<String>,
     /// Sets the revision to use for a git repository.
     /// If none of branch, tag, or rev is set, defaults to the master branch.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#sourcenamerev)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub rev: Option<Value<String>>,
+    pub rev: Option<String>,
 }
 
 /// Global credential providers.
@@ -1258,27 +1254,27 @@ pub struct TermConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termquiet)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub quiet: Option<Value<bool>>,
+    pub quiet: Option<bool>,
     /// Controls whether or not extra detailed messages are displayed by Cargo.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termverbose)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub verbose: Option<Value<bool>>,
+    pub verbose: Option<bool>,
     /// Controls whether or not colored output is used in the terminal.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termcolor)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub color: Option<Value<Color>>,
+    pub color: Option<Color>,
     /// Controls whether or not hyperlinks are used in the terminal.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termhyperlinks)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub hyperlinks: Option<Value<bool>>,
+    pub hyperlinks: Option<bool>,
     /// Control whether output can be rendered using non-ASCII unicode characters.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termunicode)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub unicode: Option<Value<bool>>,
+    pub unicode: Option<bool>,
     #[serde(default)]
     #[serde(skip_serializing_if = "ProgressConfig::is_none")]
     pub progress: ProgressConfig,
@@ -1292,17 +1288,17 @@ pub struct ProgressConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termprogresswhen)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub when: Option<Value<When>>,
+    pub when: Option<When>,
     /// Sets the width for progress bar.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termprogresswidth)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub width: Option<Value<u32>>,
+    pub width: Option<u32>,
     /// Report progress to the terminal emulator for display in places like the task bar.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termprogressterm-integration)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub term_integration: Option<Value<bool>>,
+    pub term_integration: Option<bool>,
 }
 
 #[allow(clippy::exhaustive_enums)]
@@ -1532,7 +1528,7 @@ impl ConfigRelativePath {
 #[non_exhaustive]
 pub struct PathAndArgs {
     pub path: ConfigRelativePath,
-    pub args: Vec<Value<String>>,
+    pub args: Vec<String>,
 
     // for merge
     pub(crate) deserialized_repr: StringListDeserializedRepr,
@@ -1559,7 +1555,7 @@ impl PathAndArgs {
 
         Some(Self {
             path: ConfigRelativePath(iter.next()?),
-            args: iter.collect(),
+            args: iter.map(|v| v.val).collect(),
             deserialized_repr,
         })
     }
@@ -1569,7 +1565,7 @@ impl PathAndArgs {
 
         for arg in &self.args {
             s.push(' ');
-            s.push_str(&arg.val);
+            s.push_str(arg);
         }
     }
 
@@ -1581,7 +1577,7 @@ impl PathAndArgs {
         v.push(self.path.raw_value());
 
         for arg in &self.args {
-            v.push(&arg.val);
+            v.push(arg);
         }
     }
 }

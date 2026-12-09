@@ -20,8 +20,8 @@ use serde_derive::Serialize;
 use crate::{
     cfg,
     de::{
-        self, Color, Frequency, RegistriesProtocol, VersionControlSoftware, When, split_encoded,
-        split_space_separated,
+        self, CargoNewConfig, FutureIncompatReportConfig, NetConfig, RegistriesProtocol,
+        TermConfig, split_encoded, split_space_separated,
     },
     error::Result,
     process::ProcessBuilder,
@@ -29,7 +29,6 @@ use crate::{
         CargoVersion, ResolveContext, ResolveOptions, RustcVersion, TargetTriple,
         TargetTripleBorrow, TargetTripleRef,
     },
-    value::Value,
 };
 
 /// Cargo configuration.
@@ -179,11 +178,7 @@ impl Config {
         for (k, v) in de.env {
             env.insert(k, EnvConfigValue::from_unresolved(v, &cx.current_dir));
         }
-        let future_incompat_report =
-            FutureIncompatReportConfig::from_unresolved(de.future_incompat_report);
-        let cargo_new = CargoNewConfig::from_unresolved(de.cargo_new);
         let http = HttpConfig::from_unresolved(de.http);
-        let net = NetConfig::from_unresolved(de.net);
         let mut registries = BTreeMap::new();
         for (k, v) in de.registries {
             registries.insert(
@@ -197,24 +192,23 @@ impl Config {
         }
         let registry =
             RegistryConfig::from_unresolved(de.registry, &credential_alias, &cx.current_dir);
-        let term = TermConfig::from_unresolved(de.term);
 
         Ok(Self {
             alias,
             build,
             credential_alias,
             doc,
-            cargo_new,
+            cargo_new: de.cargo_new,
             env,
-            future_incompat_report,
+            future_incompat_report: de.future_incompat_report,
             http,
-            net,
+            net: de.net,
             registries,
             registry,
             source,
             target: RefCell::new(BTreeMap::new()),
             de_target: de.target,
-            term,
+            term: de.term,
             cx,
         })
     }
@@ -708,7 +702,7 @@ pub struct BuildConfig {
 
 impl BuildConfig {
     pub(crate) fn from_unresolved(de: de::BuildConfig, current_dir: &Path) -> Self {
-        let jobs = de.jobs.map(|v| v.val);
+        let jobs = de.jobs;
         let rustc = de.rustc.map(|v| v.resolve_as_program_path(current_dir).into_owned());
         let rustc_wrapper =
             de.rustc_wrapper.map(|v| v.resolve_as_program_path(current_dir).into_owned());
@@ -741,7 +735,7 @@ impl BuildConfig {
         let de_rustdocflags = de.rustdocflags.clone();
         let rustdocflags =
             de.rustdocflags.map(|v| Flags { flags: v.flags.into_iter().map(|v| v.val).collect() });
-        let incremental = de.incremental.map(|v| v.val);
+        let incremental = de.incremental;
         let dep_info_basedir =
             de.dep_info_basedir.map(|v| v.resolve_as_path(current_dir).into_owned());
         let override_target_rustflags = de.override_target_rustflags;
@@ -802,7 +796,7 @@ impl TargetConfig {
         let runner = match de.runner {
             Some(v) => Some(PathAndArgs {
                 path: v.path.resolve_program(current_dir).into_owned(),
-                args: v.args.into_iter().map(|v| v.val.into()).collect(),
+                args: v.args.into_iter().map(OsString::from).collect(),
             }),
             None => None,
         };
@@ -851,20 +845,17 @@ pub struct EnvConfigValue {
 
 impl EnvConfigValue {
     fn from_unresolved(de: de::EnvConfigValue, current_dir: &Path) -> Self {
-        if let de::EnvConfigValue::Table {
-            force, relative: Some(Value { val: true, .. }), ..
-        } = &de
-        {
+        if let de::EnvConfigValue::Table { force, relative: Some(true), .. } = &de {
             return Self {
                 value: de.resolve(current_dir).into_owned(),
-                force: force.as_ref().is_some_and(|v| v.val),
+                force: force.unwrap_or(false),
                 // Since we resolved the value, it is no longer relative.
             };
         }
         match de {
-            de::EnvConfigValue::Value(value) => Self { value: value.val.into(), force: false },
+            de::EnvConfigValue::Value(value) => Self { value: value.into(), force: false },
             de::EnvConfigValue::Table { value, force, .. } => {
-                Self { value: value.val.into(), force: force.is_some_and(|v| v.val) }
+                Self { value: value.val.into(), force: force.unwrap_or(false) }
             }
         }
     }
@@ -894,47 +885,6 @@ impl Serialize for EnvConfigValue {
                     .serialize(serializer)
             }
         }
-    }
-}
-
-/// The `[future-incompat-report]` table.
-///
-/// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#future-incompat-report)
-#[derive(Debug, Clone, Default, Serialize)]
-#[serde(rename_all = "kebab-case")]
-#[non_exhaustive]
-pub struct FutureIncompatReportConfig {
-    /// Controls how often we display a notification to the terminal when a future incompat report is available.
-    ///
-    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#future-incompat-reportfrequency)
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub frequency: Option<Frequency>,
-}
-
-impl FutureIncompatReportConfig {
-    fn from_unresolved(de: de::FutureIncompatReportConfig) -> Self {
-        let frequency = de.frequency.map(|v| v.val);
-        Self { frequency }
-    }
-}
-
-/// The `[cargo-new]` table.
-///
-/// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#cargo-new)
-#[derive(Debug, Clone, Default, Serialize)]
-#[serde(rename_all = "kebab-case")]
-#[non_exhaustive]
-pub struct CargoNewConfig {
-    /// Specifies the source control system to use for initializing a new repository.
-    /// Valid values are git, hg (for Mercurial), pijul, fossil or none to disable this behavior.
-    /// Defaults to git, or none if already inside a VCS repository. Can be overridden with the --vcs CLI option.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub vcs: Option<VersionControlSoftware>,
-}
-
-impl CargoNewConfig {
-    fn from_unresolved(de: de::CargoNewConfig) -> Self {
-        Self { vcs: de.vcs.map(|v| v.val) }
     }
 }
 
@@ -1004,74 +954,16 @@ pub struct HttpConfig {
 impl HttpConfig {
     fn from_unresolved(de: de::HttpConfig) -> Self {
         Self {
-            debug: de.debug.map(|v| v.val),
-            proxy: de.proxy.map(|v| v.val),
-            timeout: de.timeout.map(|v| v.val),
+            debug: de.debug,
+            proxy: de.proxy,
+            timeout: de.timeout,
             cainfo: de.cainfo.map(|v| v.val),
-            check_revoke: de.check_revoke.map(|v| v.val),
-            low_speed_limit: de.low_speed_limit.map(|v| v.val),
-            multiplexing: de.multiplexing.map(|v| v.val),
-            user_agent: de.user_agent.map(|v| v.val),
+            check_revoke: de.check_revoke,
+            low_speed_limit: de.low_speed_limit,
+            multiplexing: de.multiplexing,
+            user_agent: de.user_agent,
         }
     }
-}
-
-/// The `[net]` table.
-///
-/// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#net)
-#[derive(Debug, Clone, Default, Serialize)]
-#[serde(rename_all = "kebab-case")]
-#[non_exhaustive]
-pub struct NetConfig {
-    /// Number of times to retry possibly spurious network errors.
-    ///
-    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#netretry)
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub retry: Option<u32>,
-    /// If this is `true`, then Cargo will use the `git` executable to fetch
-    /// registry indexes and git dependencies. If `false`, then it uses a
-    /// built-in `git` library.
-    ///
-    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#netgit-fetch-with-cli)
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub git_fetch_with_cli: Option<bool>,
-    /// If this is `true`, then Cargo will avoid accessing the network, and
-    /// attempt to proceed with locally cached data. If `false`, Cargo will
-    /// access the network as needed, and generate an error if it encounters a
-    /// network error.
-    ///
-    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#netoffline)
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub offline: Option<bool>,
-    #[serde(default)]
-    #[serde(skip_serializing_if = "SshConfig::is_none")]
-    pub ssh: SshConfig,
-}
-
-impl NetConfig {
-    fn from_unresolved(de: de::NetConfig) -> Self {
-        let retry = de.retry.map(|v| v.val);
-        let git_fetch_with_cli = de.git_fetch_with_cli.map(|v| v.val);
-        let offline = de.offline.map(|v| v.val);
-        let ssh = SshConfig {
-            known_hosts: de
-                .ssh
-                .known_hosts
-                .map(|known_hosts| known_hosts.into_iter().map(|v| v.val).collect()),
-        };
-        Self { retry, git_fetch_with_cli, offline, ssh }
-    }
-}
-
-#[derive(Debug, Clone, Default, Serialize)]
-#[serde(rename_all = "kebab-case")]
-#[non_exhaustive]
-pub struct SshConfig {
-    /// A list of SSH host keys that should be accepted as valid when connecting to an SSH server (such as for SSH git dependencies).
-    ///
-    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#netsshknown-hosts)
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub known_hosts: Option<Vec<String>>,
 }
 
 /// A value of the `[registries]` table.
@@ -1120,16 +1012,13 @@ impl RegistriesConfigValue {
         credential_alias: &BTreeMap<String, PathAndArgs>,
         current_dir: &Path,
     ) -> Self {
-        let index = de.index.map(|v| v.val);
-        let token = de.token.map(|v| v.val);
+        let index = de.index;
+        let token = de.token;
         let credential_provider = de
             .credential_provider
             .map(|v| CredentialProvider::from_unresolved(v, credential_alias, current_dir));
-        let min_publish_age = de.min_publish_age.map(|v| v.val);
-        let protocol = de.protocol.map(|v| match v.val {
-            de::RegistriesProtocol::Git => RegistriesProtocol::Git,
-            de::RegistriesProtocol::Sparse => RegistriesProtocol::Sparse,
-        });
+        let min_publish_age = de.min_publish_age;
+        let protocol = de.protocol;
         Self { index, token, credential_provider, min_publish_age, protocol }
     }
 }
@@ -1203,11 +1092,11 @@ impl RegistryConfig {
         credential_alias: &BTreeMap<String, PathAndArgs>,
         current_dir: &Path,
     ) -> Self {
-        let default = de.default.map(|v| v.val);
+        let default = de.default;
         let credential_provider = de
             .credential_provider
             .map(|v| CredentialProvider::from_unresolved(v, credential_alias, current_dir));
-        let token = de.token.map(|v| v.val);
+        let token = de.token;
         let global_credential_providers = GlobalCredentialProviders(
             de.global_credential_providers
                 .0
@@ -1217,7 +1106,7 @@ impl RegistryConfig {
                 })
                 .collect(),
         );
-        let global_min_publish_age = de.global_min_publish_age.map(|v| v.val);
+        let global_min_publish_age = de.global_min_publish_age;
         Self {
             default,
             credential_provider,
@@ -1302,14 +1191,14 @@ pub struct SourceConfigValue {
 
 impl SourceConfigValue {
     fn from_unresolved(de: de::SourceConfigValue, current_dir: &Path) -> Self {
-        let replace_with = de.replace_with.map(|v| v.val);
+        let replace_with = de.replace_with;
         let directory = de.directory.map(|v| v.resolve_as_path(current_dir).into_owned());
-        let registry = de.registry.map(|v| v.val);
+        let registry = de.registry;
         let local_registry = de.local_registry.map(|v| v.resolve_as_path(current_dir).into_owned());
-        let git = de.git.map(|v| v.val);
-        let branch = de.branch.map(|v| v.val);
-        let tag = de.tag.map(|v| v.val);
-        let rev = de.rev.map(|v| v.val);
+        let git = de.git;
+        let branch = de.branch;
+        let tag = de.tag;
+        let rev = de.rev;
 
         Self { replace_with, directory, registry, local_registry, git, branch, tag, rev }
     }
@@ -1434,85 +1323,6 @@ impl CredentialProvider {
                 }
             }
         }
-    }
-}
-
-/// The `[term]` table.
-///
-/// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#term)
-#[derive(Debug, Clone, Default, Serialize)]
-#[serde(rename_all = "kebab-case")]
-#[non_exhaustive]
-pub struct TermConfig {
-    /// Controls whether or not log messages are displayed by Cargo.
-    ///
-    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termquiet)
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub quiet: Option<bool>,
-    /// Controls whether or not extra detailed messages are displayed by Cargo.
-    ///
-    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termverbose)
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub verbose: Option<bool>,
-    /// Controls whether or not colored output is used in the terminal.
-    ///
-    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termcolor)
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub color: Option<Color>,
-    /// Controls whether or not hyperlinks are used in the terminal.
-    ///
-    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termhyperlinks)
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub hyperlinks: Option<bool>,
-    /// Control whether output can be rendered using non-ASCII unicode characters.
-    ///
-    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termunicode)
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub unicode: Option<bool>,
-    #[serde(default)]
-    #[serde(skip_serializing_if = "ProgressConfig::is_none")]
-    pub progress: ProgressConfig,
-}
-
-impl TermConfig {
-    fn from_unresolved(de: de::TermConfig) -> Self {
-        let quiet = de.quiet.map(|v| v.val);
-        let verbose = de.verbose.map(|v| v.val);
-        let color = de.color.map(|v| v.val);
-        let hyperlinks = de.hyperlinks.map(|v| v.val);
-        let unicode = de.unicode.map(|v| v.val);
-        let progress = ProgressConfig::from_unresolved(de.progress);
-        Self { quiet, verbose, color, hyperlinks, unicode, progress }
-    }
-}
-
-#[derive(Debug, Clone, Default, Serialize)]
-#[serde(rename_all = "kebab-case")]
-#[non_exhaustive]
-pub struct ProgressConfig {
-    /// Controls whether or not progress bar is shown in the terminal.
-    ///
-    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termprogresswhen)
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub when: Option<When>,
-    /// Sets the width for progress bar.
-    ///
-    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termprogresswidth)
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub width: Option<u32>,
-    /// Report progress to the terminal emulator for display in places like the task bar.
-    ///
-    /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termprogressterm-integration)
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub term_integration: Option<bool>,
-}
-
-impl ProgressConfig {
-    fn from_unresolved(de: de::ProgressConfig) -> Self {
-        let when = de.when.map(|v| v.val);
-        let width = de.width.map(|v| v.val);
-        let term_integration = de.term_integration.map(|v| v.val);
-        Self { when, width, term_integration }
     }
 }
 
@@ -1695,7 +1505,7 @@ impl PathAndArgs {
     fn from_unresolved(de: de::PathAndArgs, current_dir: &Path) -> Self {
         Self {
             path: de.path.resolve_program(current_dir).into_owned(),
-            args: de.args.into_iter().map(|v| v.val.into()).collect(),
+            args: de.args.into_iter().map(OsString::from).collect(),
         }
     }
 

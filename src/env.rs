@@ -16,7 +16,7 @@ use crate::{
     },
     error::{Context as _, Error, Result},
     resolve::ResolveContext,
-    value::{Definition, Value},
+    value::Definition,
 };
 
 #[derive(Clone)]
@@ -89,7 +89,7 @@ impl Config {
             else if let Some(k) = k.strip_prefix("CARGO_REGISTRIES_") {
                 if let Some(k) = k.strip_suffix("_INDEX") {
                     let v = v.to_str().ok_or_else(error_env_not_unicode)?;
-                    let index = Some(Value { val: v.to_owned(), definition: definition() });
+                    let index = Some(v.to_owned());
                     if let Some(registries_config_value) = self.registries.get_mut(k) {
                         registries_config_value.index = index;
                     } else {
@@ -103,7 +103,7 @@ impl Config {
                     }
                 } else if let Some(k) = k.strip_suffix("_TOKEN") {
                     let v = v.to_str().ok_or_else(error_env_not_unicode_redacted)?;
-                    let token = Some(Value { val: v.to_owned(), definition: definition() });
+                    let token = Some(v.to_owned());
                     if let Some(registries_config_value) = self.registries.get_mut(k) {
                         registries_config_value.token = token;
                     } else {
@@ -133,8 +133,7 @@ impl Config {
                     }
                 } else if k == "MIN_PUBLISH_AGE" {
                     let v = v.to_str().ok_or_else(error_env_not_unicode)?;
-                    let min_publish_age =
-                        Some(Value { val: v.to_owned(), definition: definition() });
+                    let min_publish_age = Some(v.to_owned());
                     if let Some(registries_config_value) = self.registries.get_mut(k) {
                         registries_config_value.min_publish_age = min_publish_age;
                     } else {
@@ -149,8 +148,7 @@ impl Config {
                 } else if k == "CRATES_IO_PROTOCOL" {
                     let k = "crates-io";
                     let v = v.to_str().ok_or_else(error_env_not_unicode)?;
-                    let protocol =
-                        Some(Value { val: v.to_owned(), definition: definition() }.parse()?);
+                    let protocol = Some(v.to_owned().parse()?);
                     if let Some(registries_config_value) = self.registries.get_mut(k) {
                         registries_config_value.protocol = protocol;
                     } else {
@@ -184,7 +182,7 @@ impl BuildConfig {
     fn apply_env(&mut self, cx: &ResolveContext) -> Result<()> {
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#buildjobs
         if let Some(jobs) = cx.env_parse("CARGO_BUILD_JOBS")? {
-            self.jobs = Some(jobs);
+            self.jobs = Some(jobs.val);
         }
 
         // The following priorities are not documented, but at as of cargo
@@ -315,10 +313,9 @@ impl BuildConfig {
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#buildincremental
         if let Some(incremental) = cx.env("CARGO_INCREMENTAL")? {
             // As of cargo 1.68.0-nightly (2022-12-23), cargo handles invalid value like 0.
-            self.incremental =
-                Some(Value { val: incremental.val == "1", definition: incremental.definition });
+            self.incremental = Some(incremental.val == "1");
         } else if let Some(incremental) = cx.env_parse("CARGO_BUILD_INCREMENTAL")? {
-            self.incremental = Some(incremental);
+            self.incremental = Some(incremental.val);
         }
 
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#builddep-info-basedir
@@ -347,7 +344,7 @@ impl FutureIncompatReportConfig {
     fn apply_env(&mut self, cx: &ResolveContext) -> Result<()> {
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#future-incompat-reportfrequency
         if let Some(frequency) = cx.env_parse("CARGO_FUTURE_INCOMPAT_REPORT_FREQUENCY")? {
-            self.frequency = Some(frequency);
+            self.frequency = Some(frequency.val);
         }
         Ok(())
     }
@@ -357,7 +354,7 @@ impl CargoNewConfig {
     fn apply_env(&mut self, cx: &ResolveContext) -> Result<()> {
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#cargo-newvcs
         if let Some(vcs) = cx.env_parse("CARGO_CARGO_NEW_VCS")? {
-            self.vcs = Some(vcs);
+            self.vcs = Some(vcs.val);
         }
         Ok(())
     }
@@ -367,21 +364,21 @@ impl HttpConfig {
     fn apply_env(&mut self, cx: &ResolveContext) -> Result<()> {
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#httpdebug
         if let Some(debug) = cx.env_parse("CARGO_HTTP_DEBUG")? {
-            self.debug = Some(debug);
+            self.debug = Some(debug.val);
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#httpproxy
         // TODO:
         // > CARGO_HTTP_PROXY or HTTPS_PROXY or https_proxy or http_proxy
         if let Some(proxy) = cx.env("CARGO_HTTP_PROXY")? {
-            self.proxy = Some(proxy);
+            self.proxy = Some(proxy.val);
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#httptimeout
         if let Some(timeout) = cx.env_parse("CARGO_HTTP_TIMEOUT")? {
-            self.timeout = Some(timeout);
+            self.timeout = Some(timeout.val);
         } else if self.timeout.is_none() {
             // Cargo ignores an invalid timeout.
             // https://github.com/rust-lang/cargo/blob/0.100.0/src/util/network/http.rs#L300
-            self.timeout = cx.env_parse("HTTP_TIMEOUT").ok().flatten();
+            self.timeout = cx.env_parse::<u32>("HTTP_TIMEOUT").ok().flatten().map(|v| v.val);
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#httpcainfo
         if let Some(cainfo) = cx.env("CARGO_HTTP_CAINFO")? {
@@ -389,19 +386,19 @@ impl HttpConfig {
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#httpcheck-revoke
         if let Some(check_revoke) = cx.env_parse("CARGO_HTTP_CHECK_REVOKE")? {
-            self.check_revoke = Some(check_revoke);
+            self.check_revoke = Some(check_revoke.val);
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#httplow-speed-limit
         if let Some(low_speed_limit) = cx.env_parse("CARGO_HTTP_LOW_SPEED_LIMIT")? {
-            self.low_speed_limit = Some(low_speed_limit);
+            self.low_speed_limit = Some(low_speed_limit.val);
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#httpmultiplexing
         if let Some(multiplexing) = cx.env_parse("CARGO_HTTP_MULTIPLEXING")? {
-            self.multiplexing = Some(multiplexing);
+            self.multiplexing = Some(multiplexing.val);
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#httpuser-agent
         if let Some(user_agent) = cx.env("CARGO_HTTP_USER_AGENT")? {
-            self.user_agent = Some(user_agent);
+            self.user_agent = Some(user_agent.val);
         }
         Ok(())
     }
@@ -411,15 +408,15 @@ impl NetConfig {
     fn apply_env(&mut self, cx: &ResolveContext) -> Result<()> {
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#netretry
         if let Some(retry) = cx.env_parse("CARGO_NET_RETRY")? {
-            self.retry = Some(retry);
+            self.retry = Some(retry.val);
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#netgit-fetch-with-cli
         if let Some(git_fetch_with_cli) = cx.env_parse("CARGO_NET_GIT_FETCH_WITH_CLI")? {
-            self.git_fetch_with_cli = Some(git_fetch_with_cli);
+            self.git_fetch_with_cli = Some(git_fetch_with_cli.val);
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#netoffline
         if let Some(offline) = cx.env_parse("CARGO_NET_OFFLINE")? {
-            self.offline = Some(offline);
+            self.offline = Some(offline.val);
         }
         Ok(())
     }
@@ -429,7 +426,7 @@ impl RegistryConfig {
     fn apply_env(&mut self, cx: &ResolveContext) -> Result<()> {
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#registrydefault
         if let Some(default) = cx.env("CARGO_REGISTRY_DEFAULT")? {
-            self.default = Some(default);
+            self.default = Some(default.val);
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#registrycredential-provider
         if let Some(credential_provider) = cx.env("CARGO_REGISTRY_CREDENTIAL_PROVIDER")? {
@@ -440,7 +437,7 @@ impl RegistryConfig {
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#registrytoken
         if let Some(token) = cx.env_redacted("CARGO_REGISTRY_TOKEN")? {
-            self.token = Some(token);
+            self.token = Some(token.val);
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#registryglobal-credential-providers
         if let Some(global_credential_providers) =
@@ -453,7 +450,7 @@ impl RegistryConfig {
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#registryglobal-min-publish-age
         if let Some(global_min_publish_age) = cx.env("CARGO_REGISTRY_GLOBAL_MIN_PUBLISH_AGE")? {
-            self.global_min_publish_age = Some(global_min_publish_age);
+            self.global_min_publish_age = Some(global_min_publish_age.val);
         }
         Ok(())
     }
@@ -463,23 +460,23 @@ impl TermConfig {
     fn apply_env(&mut self, cx: &ResolveContext) -> Result<()> {
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#termquiet
         if let Some(quiet) = cx.env_parse("CARGO_TERM_QUIET")? {
-            self.quiet = Some(quiet);
+            self.quiet = Some(quiet.val);
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#termverbose
         if let Some(verbose) = cx.env_parse("CARGO_TERM_VERBOSE")? {
-            self.verbose = Some(verbose);
+            self.verbose = Some(verbose.val);
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#termcolor
         if let Some(color) = cx.env_parse("CARGO_TERM_COLOR")? {
-            self.color = Some(color);
+            self.color = Some(color.val);
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#termhyperlinks
         if let Some(hyperlinks) = cx.env_parse("CARGO_TERM_HYPERLINKS")? {
-            self.hyperlinks = Some(hyperlinks);
+            self.hyperlinks = Some(hyperlinks.val);
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#termunicode
         if let Some(unicode) = cx.env_parse("CARGO_TERM_UNICODE")? {
-            self.unicode = Some(unicode);
+            self.unicode = Some(unicode.val);
         }
         self.progress.apply_env(cx)?;
         Ok(())
@@ -490,15 +487,15 @@ impl ProgressConfig {
     fn apply_env(&mut self, cx: &ResolveContext) -> Result<()> {
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#termprogresswhen
         if let Some(when) = cx.env_parse("CARGO_TERM_PROGRESS_WHEN")? {
-            self.when = Some(when);
+            self.when = Some(when.val);
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#termprogresswidth
         if let Some(width) = cx.env_parse("CARGO_TERM_PROGRESS_WIDTH")? {
-            self.width = Some(width);
+            self.width = Some(width.val);
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#termprogressterm-integration
         if let Some(term_integration) = cx.env_parse("CARGO_TERM_PROGRESS_TERM_INTEGRATION")? {
-            self.term_integration = Some(term_integration);
+            self.term_integration = Some(term_integration.val);
         }
         Ok(())
     }

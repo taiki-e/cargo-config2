@@ -103,13 +103,15 @@ mod value;
 mod walk;
 
 #[doc(no_inline)]
-pub use self::de::{Color, Frequency, RegistriesProtocol, VersionControlSoftware, When};
+pub use self::de::{
+    CargoNewConfig, Color, Frequency, FutureIncompatReportConfig, NetConfig, ProgressConfig,
+    RegistriesProtocol, SshConfig, TermConfig, VersionControlSoftware, When,
+};
 pub use self::{
     easy::{
-        BuildConfig, CargoNewConfig, Config, CredentialProvider, DocConfig, EnvConfigValue, Flags,
-        FutureIncompatReportConfig, GlobalCredentialProviders, HttpConfig, NetConfig, PathAndArgs,
-        ProgressConfig, RegistriesConfigValue, RegistryConfig, SourceConfigValue, SshConfig,
-        StringList, TargetConfig, TermConfig,
+        BuildConfig, Config, CredentialProvider, DocConfig, EnvConfigValue, Flags,
+        GlobalCredentialProviders, HttpConfig, PathAndArgs, RegistriesConfigValue, RegistryConfig,
+        SourceConfigValue, StringList, TargetConfig,
     },
     error::Error,
     resolve::{CargoVersion, ResolveOptions, RustcVersion, TargetTriple, TargetTripleRef},

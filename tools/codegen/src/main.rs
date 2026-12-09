@@ -9,7 +9,7 @@ use test_helper::{
     bin_name,
     codegen::{
         file,
-        quote::{format_ident, quote},
+        quote::{ToTokens, format_ident, quote},
         syn::{self, punctuated::Punctuated, *},
     },
     function_name,
@@ -49,6 +49,25 @@ fn gen_de() {
     };
 
     let mut visited_types = HashSet::new();
+    let field_skip = |ty: &syn::Type| {
+        matches!(
+            ty.to_token_stream().to_string().as_str(),
+            "String"
+                | "Vec < String >"
+                | "Option < bool >"
+                | "Option < i32 >"
+                | "Option < u32 >"
+                | "Option < u64 >"
+                | "Option < usize >"
+                | "Option < String >"
+                | "Option < Vec < String > >"
+                | "Option < Color >"
+                | "Option < Frequency >"
+                | "Option < When >"
+                | "Option < RegistriesProtocol >"
+                | "Option < VersionControlSoftware >"
+        )
+    };
     for &f in FILES {
         let s = fs::read_to_string(workspace_root.join(f)).unwrap();
         let ast = syn::parse_file(&s).unwrap();
@@ -115,6 +134,7 @@ fn gen_de() {
                                     .iter()
                                     .filter(|f| {
                                         !serde_skip(&f.attrs)
+                                            && !field_skip(&f.ty)
                                             && f.ident.as_ref().unwrap() != "serialized_repr"
                                             && f.ident.as_ref().unwrap() != "deserialized_repr"
                                     })
@@ -128,14 +148,23 @@ fn gen_de() {
                                             #cfg_attr
                                             self.#ident.set_path(path);
                                         }
-                                    });
-                                tokens.extend(quote! {
-                                    impl SetPath for crate:: #(#module::)* #ident {
-                                        fn set_path(&mut self, path: &Path) {
-                                            #(#fields)*
+                                    })
+                                    .collect::<Vec<_>>();
+                                if fields.is_empty() {
+                                    tokens.extend(quote! {
+                                        impl SetPath for crate:: #(#module::)* #ident {
+                                            fn set_path(&mut self, _path: &Path) {}
                                         }
-                                    }
-                                });
+                                    });
+                                } else {
+                                    tokens.extend(quote! {
+                                        impl SetPath for crate:: #(#module::)* #ident {
+                                            fn set_path(&mut self, path: &Path) {
+                                                #(#fields)*
+                                            }
+                                        }
+                                    });
+                                }
                             }
                             Fields::Unnamed(fields) => {
                                 assert_eq!(fields.unnamed.len(), 1);
@@ -165,27 +194,34 @@ fn gen_de() {
                                     let pat = fields
                                         .named
                                         .iter()
-                                        .filter(|f| !serde_skip(&f.attrs))
+                                        .filter(|f| !serde_skip(&f.attrs) && !field_skip(&f.ty))
                                         .map(|syn::Field { ident, .. }| ident);
-                                    let calls =
-                                        fields.named.iter().filter(|f| !serde_skip(&f.attrs)).map(
-                                            |syn::Field { ident, .. }| {
-                                                quote! { #ident.set_path(path); }
-                                            },
-                                        );
+                                    let calls = fields
+                                        .named
+                                        .iter()
+                                        .filter(|f| !serde_skip(&f.attrs) && !field_skip(&f.ty))
+                                        .map(|syn::Field { ident, .. }| {
+                                            quote! { #ident.set_path(path); }
+                                        });
                                     arms.push(quote! {
-                                        Self::#ident { #(#pat),* } => {
+                                        Self::#ident { #(#pat),*, .. } => {
                                             #(#calls)*
                                         }
                                     });
                                 }
                                 Fields::Unnamed(fields) => {
                                     assert_eq!(fields.unnamed.len(), 1);
-                                    arms.push(quote! {
-                                        Self::#ident(v) => {
-                                            v.set_path(path);
-                                        }
-                                    });
+                                    if field_skip(&fields.unnamed[0].ty) {
+                                        arms.push(quote! {
+                                            Self::#ident(_) => {}
+                                        });
+                                    } else {
+                                        arms.push(quote! {
+                                            Self::#ident(v) => {
+                                                v.set_path(path);
+                                            }
+                                        });
+                                    }
                                 }
                                 Fields::Unit => unreachable!(),
                             }

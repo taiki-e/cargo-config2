@@ -12,6 +12,11 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 ## [Unreleased]
 
+- Changes that only affect the `de` module:
+  - Remove `de::Value<>` wrapping from fields with types other than paths, executable names, path templates, and build targets.
+
+   The crate-root and the `de` module's `CargoNewConfig`, `FutureIncompatReportConfig`, `NetConfig`, `SshConfig`, `TermConfig`, and `ProgressConfig`, are now the same type.
+
 - Remove deprecated APIs:
   - `TermProgressConfig` and `de::TermProgress`: Use `ProgressConfig` instead.
   - `{cargo_home_with_cwd,rustup_home_with_cwd}`: Use more effective `Config::{cargo_home,rustup_home}` which reuses the values passed for loading the configuration instead.

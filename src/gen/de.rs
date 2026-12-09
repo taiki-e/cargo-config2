@@ -70,7 +70,6 @@ impl Merge for crate::de::BuildConfig {
 }
 impl SetPath for crate::de::BuildConfig {
     fn set_path(&mut self, path: &Path) {
-        self.jobs.set_path(path);
         self.rustc.set_path(path);
         self.rustc_wrapper.set_path(path);
         self.rustc_workspace_wrapper.set_path(path);
@@ -80,7 +79,6 @@ impl SetPath for crate::de::BuildConfig {
         self.build_dir.set_path(path);
         self.rustflags.set_path(path);
         self.rustdocflags.set_path(path);
-        self.incremental.set_path(path);
         self.dep_info_basedir.set_path(path);
     }
 }
@@ -117,13 +115,9 @@ impl SetPath for crate::de::DocConfig {
 impl SetPath for crate::de::EnvConfigValue {
     fn set_path(&mut self, path: &Path) {
         match self {
-            Self::Value(v) => {
-                v.set_path(path);
-            }
-            Self::Table { value, force, relative } => {
+            Self::Value(_) => {}
+            Self::Table { value, .. } => {
                 value.set_path(path);
-                force.set_path(path);
-                relative.set_path(path);
             }
         }
     }
@@ -135,9 +129,7 @@ impl Merge for crate::de::FutureIncompatReportConfig {
     }
 }
 impl SetPath for crate::de::FutureIncompatReportConfig {
-    fn set_path(&mut self, path: &Path) {
-        self.frequency.set_path(path);
-    }
+    fn set_path(&mut self, _path: &Path) {}
 }
 impl Merge for crate::de::CargoNewConfig {
     fn merge(&mut self, low: Self, force: bool) -> Result<()> {
@@ -146,9 +138,7 @@ impl Merge for crate::de::CargoNewConfig {
     }
 }
 impl SetPath for crate::de::CargoNewConfig {
-    fn set_path(&mut self, path: &Path) {
-        self.vcs.set_path(path);
-    }
+    fn set_path(&mut self, _path: &Path) {}
 }
 impl Merge for crate::de::HttpConfig {
     fn merge(&mut self, low: Self, force: bool) -> Result<()> {
@@ -165,14 +155,7 @@ impl Merge for crate::de::HttpConfig {
 }
 impl SetPath for crate::de::HttpConfig {
     fn set_path(&mut self, path: &Path) {
-        self.debug.set_path(path);
-        self.proxy.set_path(path);
-        self.timeout.set_path(path);
         self.cainfo.set_path(path);
-        self.check_revoke.set_path(path);
-        self.low_speed_limit.set_path(path);
-        self.multiplexing.set_path(path);
-        self.user_agent.set_path(path);
     }
 }
 impl Merge for crate::de::NetConfig {
@@ -186,9 +169,6 @@ impl Merge for crate::de::NetConfig {
 }
 impl SetPath for crate::de::NetConfig {
     fn set_path(&mut self, path: &Path) {
-        self.retry.set_path(path);
-        self.git_fetch_with_cli.set_path(path);
-        self.offline.set_path(path);
         self.ssh.set_path(path);
     }
 }
@@ -199,9 +179,7 @@ impl Merge for crate::de::SshConfig {
     }
 }
 impl SetPath for crate::de::SshConfig {
-    fn set_path(&mut self, path: &Path) {
-        self.known_hosts.set_path(path);
-    }
+    fn set_path(&mut self, _path: &Path) {}
 }
 impl Merge for crate::de::RegistriesConfigValue {
     fn merge(&mut self, low: Self, force: bool) -> Result<()> {
@@ -215,11 +193,7 @@ impl Merge for crate::de::RegistriesConfigValue {
 }
 impl SetPath for crate::de::RegistriesConfigValue {
     fn set_path(&mut self, path: &Path) {
-        self.index.set_path(path);
-        self.token.set_path(path);
         self.credential_provider.set_path(path);
-        self.min_publish_age.set_path(path);
-        self.protocol.set_path(path);
     }
 }
 impl Merge for crate::de::RegistryConfig {
@@ -242,11 +216,8 @@ impl Merge for crate::de::RegistryConfig {
 }
 impl SetPath for crate::de::RegistryConfig {
     fn set_path(&mut self, path: &Path) {
-        self.default.set_path(path);
         self.credential_provider.set_path(path);
-        self.token.set_path(path);
         self.global_credential_providers.set_path(path);
-        self.global_min_publish_age.set_path(path);
     }
 }
 impl Merge for crate::de::SourceConfigValue {
@@ -264,14 +235,8 @@ impl Merge for crate::de::SourceConfigValue {
 }
 impl SetPath for crate::de::SourceConfigValue {
     fn set_path(&mut self, path: &Path) {
-        self.replace_with.set_path(path);
         self.directory.set_path(path);
-        self.registry.set_path(path);
         self.local_registry.set_path(path);
-        self.git.set_path(path);
-        self.branch.set_path(path);
-        self.tag.set_path(path);
-        self.rev.set_path(path);
     }
 }
 impl SetPath for crate::de::GlobalCredentialProviders {
@@ -297,11 +262,6 @@ impl Merge for crate::de::TermConfig {
 }
 impl SetPath for crate::de::TermConfig {
     fn set_path(&mut self, path: &Path) {
-        self.quiet.set_path(path);
-        self.verbose.set_path(path);
-        self.color.set_path(path);
-        self.hyperlinks.set_path(path);
-        self.unicode.set_path(path);
         self.progress.set_path(path);
     }
 }
@@ -314,11 +274,7 @@ impl Merge for crate::de::ProgressConfig {
     }
 }
 impl SetPath for crate::de::ProgressConfig {
-    fn set_path(&mut self, path: &Path) {
-        self.when.set_path(path);
-        self.width.set_path(path);
-        self.term_integration.set_path(path);
-    }
+    fn set_path(&mut self, _path: &Path) {}
 }
 impl SetPath for crate::de::Flags {
     fn set_path(&mut self, path: &Path) {
@@ -333,7 +289,6 @@ impl SetPath for crate::de::ConfigRelativePath {
 impl SetPath for crate::de::PathAndArgs {
     fn set_path(&mut self, path: &Path) {
         self.path.set_path(path);
-        self.args.set_path(path);
     }
 }
 impl SetPath for crate::de::StringList {

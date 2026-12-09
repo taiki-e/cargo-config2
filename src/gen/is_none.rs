@@ -19,16 +19,6 @@ impl crate::easy::DocConfig {
         self.browser.is_none()
     }
 }
-impl crate::easy::FutureIncompatReportConfig {
-    pub(crate) fn is_none(&self) -> bool {
-        self.frequency.is_none()
-    }
-}
-impl crate::easy::CargoNewConfig {
-    pub(crate) fn is_none(&self) -> bool {
-        self.vcs.is_none()
-    }
-}
 impl crate::easy::HttpConfig {
     pub(crate) fn is_none(&self) -> bool {
         self.debug.is_none() && self.proxy.is_none() && self.timeout.is_none()
@@ -37,34 +27,11 @@ impl crate::easy::HttpConfig {
             && self.user_agent.is_none()
     }
 }
-impl crate::easy::NetConfig {
-    pub(crate) fn is_none(&self) -> bool {
-        self.retry.is_none() && self.git_fetch_with_cli.is_none()
-            && self.offline.is_none() && self.ssh.is_none()
-    }
-}
-impl crate::easy::SshConfig {
-    pub(crate) fn is_none(&self) -> bool {
-        self.known_hosts.is_none()
-    }
-}
 impl crate::easy::RegistryConfig {
     pub(crate) fn is_none(&self) -> bool {
         self.default.is_none() && self.credential_provider.is_none()
             && self.token.is_none() && self.global_credential_providers.is_none()
             && self.global_min_publish_age.is_none()
-    }
-}
-impl crate::easy::TermConfig {
-    pub(crate) fn is_none(&self) -> bool {
-        self.quiet.is_none() && self.verbose.is_none() && self.color.is_none()
-            && self.hyperlinks.is_none() && self.unicode.is_none()
-            && self.progress.is_none()
-    }
-}
-impl crate::easy::ProgressConfig {
-    pub(crate) fn is_none(&self) -> bool {
-        self.when.is_none() && self.width.is_none() && self.term_integration.is_none()
     }
 }
 impl crate::de::BuildConfig {
