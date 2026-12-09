@@ -12,6 +12,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 ## [Unreleased]
 
+## [0.1.49] - 2026-12-09
+
 - Add `Config::{cargo_home,rustup_home}`.
 
 - Rename `TermProgressConfig` and `de::TermProgress` to `ProgressConfig`. The old names remain available but are now deprecated.
@@ -267,7 +269,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 Initial release
 
-[Unreleased]: https://github.com/taiki-e/cargo-config2/compare/v0.1.48...HEAD
+[Unreleased]: https://github.com/taiki-e/cargo-config2/compare/v0.1.49...HEAD
+[0.1.49]: https://github.com/taiki-e/cargo-config2/compare/v0.1.48...v0.1.49
 [0.1.48]: https://github.com/taiki-e/cargo-config2/compare/v0.1.47...v0.1.48
 [0.1.47]: https://github.com/taiki-e/cargo-config2/compare/v0.1.46...v0.1.47
 [0.1.46]: https://github.com/taiki-e/cargo-config2/compare/v0.1.45...v0.1.46
