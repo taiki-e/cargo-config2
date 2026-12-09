@@ -847,6 +847,10 @@ impl DocConfig {
 pub struct EnvConfigValue {
     pub value: OsString,
     pub force: bool,
+    #[deprecated(
+        note = "this is always false because the relative path is already resolved to the absolute path",
+        since = "0.1.49"
+    )]
     pub relative: bool,
 }
 
@@ -856,6 +860,7 @@ impl EnvConfigValue {
             force, relative: Some(Value { val: true, .. }), ..
         } = &de
         {
+            #[expect(deprecated)]
             return Self {
                 value: de.resolve(current_dir).into_owned(),
                 force: force.as_ref().is_some_and(|v| v.val),
@@ -863,6 +868,7 @@ impl EnvConfigValue {
                 relative: false,
             };
         }
+        #[expect(deprecated)]
         match de {
             de::EnvConfigValue::Value(value) => {
                 Self { value: value.val.into(), force: false, relative: false }
@@ -893,6 +899,7 @@ impl Serialize for EnvConfigValue {
                 relative: bool,
             },
         }
+        #[expect(deprecated)]
         match self {
             Self { value, force: false, relative: false } => {
                 EnvRepr::Value(value.to_string_lossy()).serialize(serializer)
