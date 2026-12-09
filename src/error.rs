@@ -6,7 +6,7 @@ use alloc::{
     string::{String, ToString as _},
 };
 use core::fmt;
-use std::{ffi::OsString, io};
+use std::ffi::OsString;
 
 macro_rules! format_err {
     ($($tt:tt)*) => {
@@ -32,8 +32,6 @@ pub struct Error(ErrorKind);
 // don't expose dependencies' types directly in the public API.
 #[derive(Debug)]
 pub(crate) enum ErrorKind {
-    Io(io::Error),
-
     CfgExprParse(crate::cfg_expr::error::ParseError),
 
     Other(Box<str>),
@@ -62,7 +60,6 @@ impl Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match &self.0 {
-            ErrorKind::Io(e) => fmt::Display::fmt(e, f),
             ErrorKind::CfgExprParse(e) => fmt::Display::fmt(e, f),
             ErrorKind::Other(e) | ErrorKind::WithContext(e, ..) => fmt::Display::fmt(e, f),
         }
@@ -72,31 +69,9 @@ impl fmt::Display for Error {
 impl core::error::Error for Error {
     fn source(&self) -> Option<&(dyn core::error::Error + 'static)> {
         match &self.0 {
-            ErrorKind::Io(e) => e.source(),
             ErrorKind::CfgExprParse(e) => e.source(),
             ErrorKind::Other(_) => None,
             ErrorKind::WithContext(_, e) => Some(&**e.as_ref()?),
-        }
-    }
-}
-
-// TODO: consider removing this in the next breaking release
-impl From<Error> for io::Error {
-    fn from(e: Error) -> Self {
-        match e.0 {
-            ErrorKind::Io(e) => e,
-            ErrorKind::CfgExprParse(e) => Self::other(e),
-            ErrorKind::Other(e) | ErrorKind::WithContext(e, None) => Self::other(e.into_string()),
-            ErrorKind::WithContext(msg, Some(source)) => {
-                let kind = if let Some(e) = source.downcast_ref::<io::Error>() {
-                    e.kind()
-                } else if source.downcast_ref::<toml::de::Error>().is_some() {
-                    io::ErrorKind::InvalidData
-                } else {
-                    io::ErrorKind::Other
-                };
-                Self::new(kind, Error(ErrorKind::WithContext(msg, Some(source))))
-            }
         }
     }
 }
@@ -117,18 +92,6 @@ impl From<crate::cfg_expr::error::ParseError> for ErrorKind {
 // Implementing `From<StdErrorType>` should also be avoided whenever possible,
 // as it would be a breaking change to remove the implementation if the
 // conversion is no longer needed due to changes in the internal implementation.
-// TODO(semver): this is no longer used in our code; remove in the next breaking release
-impl From<io::Error> for Error {
-    fn from(e: io::Error) -> Self {
-        Self(ErrorKind::Io(e))
-    }
-}
-// TODO(semver): this is no longer used in our code; remove in the next breaking release
-impl From<std::env::VarError> for Error {
-    fn from(e: std::env::VarError) -> Self {
-        Self(ErrorKind::Other(e.to_string().into_boxed_str()))
-    }
-}
 
 // Inspired by anyhow::Context.
 pub(crate) trait Context<T, E> {

@@ -24,6 +24,8 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
   - Replace `de::Value<>` wrapping for paths, executable names, path templates, with `de::{ConfigRootRelativePath,ConfigRootRelativeProgramPath,ConfigRootRelativePathTemplate}`.
 
+- Remove `From<std::io::Error>` and `From<std::env::VarError>` implementations `Error` and `From<Error>` implementation for `std::io::Error`, no longer used in our code.
+
 - Remove deprecated APIs:
   - `TermProgressConfig` and `de::TermProgress`: Use `ProgressConfig` instead.
   - `{cargo_home_with_cwd,rustup_home_with_cwd}`: Use more effective `Config::{cargo_home,rustup_home}` which reuses the values passed for loading the configuration instead.
