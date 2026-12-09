@@ -56,6 +56,9 @@ assert_value!(
 );
 assert_value!(crate ::de::TermConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
 assert_value!(
+    crate ::de::TermProgress : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
+);
+assert_value!(
     crate ::de::ProgressConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
 assert_value!(crate ::de::Color : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe);
@@ -122,6 +125,9 @@ assert_value!(
 );
 assert_value!(
     crate ::easy::TermConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
+);
+assert_value!(
+    crate ::easy::TermProgressConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
 );
 assert_value!(
     crate ::easy::ProgressConfig : Send & Sync & Unpin & UnwindSafe & RefUnwindSafe
