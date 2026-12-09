@@ -1281,14 +1281,17 @@ pub struct TermConfig {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub unicode: Option<Value<bool>>,
     #[serde(default)]
-    #[serde(skip_serializing_if = "TermProgress::is_none")]
-    pub progress: TermProgress,
+    #[serde(skip_serializing_if = "ProgressConfig::is_none")]
+    pub progress: ProgressConfig,
 }
 
+// TODO(semver): Remove in next breaking release.
+#[deprecated(note = "use ProgressConfig instead", since = "0.1.49")]
+pub type TermProgress = ProgressConfig;
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 #[non_exhaustive]
-pub struct TermProgress {
+pub struct ProgressConfig {
     /// Controls whether or not progress bar is shown in the terminal.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termprogresswhen)

@@ -360,7 +360,7 @@ fn gen_assert_impl() {
     let (path, out) = test_helper::codegen::gen_assert_impl(
         workspace_root,
         test_helper::codegen::AssertImplConfig {
-            exclude: &[],
+            exclude: &["de::TermProgress", "easy::TermProgressConfig"], // type aliases
             not_send: &[],
             not_sync: &["easy::Config", "resolve::ResolveContext"],
             not_unpin: &[],
