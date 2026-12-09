@@ -37,3 +37,4 @@ jobs:
     with:
       test-args: --exclude cargo-config2-internal-codegen
       no-std: false
+      careful: false # TODO: https://github.com/rust-lang/rust/issues/167284
