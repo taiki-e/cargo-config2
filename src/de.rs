@@ -144,7 +144,6 @@ impl Config {
     /// Reads config files hierarchically from the given directory and merges them.
     pub fn load_with_cwd<P: AsRef<Path>>(cwd: P) -> Result<Self> {
         let cwd = cwd.as_ref();
-        #[allow(deprecated)]
         Self::_load_with_options(cwd, walk::cargo_home_with_cwd(cwd).as_deref())
     }
 
@@ -1285,9 +1284,6 @@ pub struct TermConfig {
     pub progress: ProgressConfig,
 }
 
-// TODO(semver): Remove in next breaking release.
-#[deprecated(note = "use ProgressConfig instead", since = "0.1.49")]
-pub type TermProgress = ProgressConfig;
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 #[non_exhaustive]

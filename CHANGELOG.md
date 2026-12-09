@@ -12,13 +12,19 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 ## [Unreleased]
 
+- Remove deprecated APIs:
+  - `TermProgressConfig` and `de::TermProgress`: Use `ProgressConfig` instead.
+  - `{cargo_home_with_cwd,rustup_home_with_cwd}`: Use more effective `Config::{cargo_home,rustup_home}` which reuses the values passed for loading the configuration instead.
+  - `home_dir`: Use `std::env::home_dir` which has been [fixed in Rust 1.85](https://github.com/rust-lang/rust/pull/132515) and [no longer deprecated since Rust 1.87](https://github.com/rust-lang/rust/pull/137327) instead.
+  - `relative` field on the top-level `EnvConfigValue`: The relative path is already resolved to the absolute path so it is always `false`.
+
 ## [0.1.49] - 2026-12-09
 
 - Add `Config::{cargo_home,rustup_home}`.
 
 - Rename `TermProgressConfig` and `de::TermProgress` to `ProgressConfig`. The old names remain available but are now deprecated.
 
-- Deprecate `relative` field on the top-level `EnvConfigValue` because the relative path is already resolved to the absolute path so it is always `false` .
+- Deprecate `relative` field on the top-level `EnvConfigValue` because the relative path is already resolved to the absolute path so it is always `false`.
 
 - Deprecate `{cargo_home_with_cwd,rustup_home_with_cwd}`. Use more effective `Config::{cargo_home,rustup_home}` which reuses the values passed for loading the configuration instead.
 

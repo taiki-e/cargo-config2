@@ -847,12 +847,6 @@ impl DocConfig {
 pub struct EnvConfigValue {
     pub value: OsString,
     pub force: bool,
-    // TODO(semver): Remove in next breaking release.
-    #[deprecated(
-        note = "this is always false because the relative path is already resolved to the absolute path",
-        since = "0.1.49"
-    )]
-    pub relative: bool,
 }
 
 impl EnvConfigValue {
@@ -861,24 +855,17 @@ impl EnvConfigValue {
             force, relative: Some(Value { val: true, .. }), ..
         } = &de
         {
-            #[expect(deprecated)]
             return Self {
                 value: de.resolve(current_dir).into_owned(),
                 force: force.as_ref().is_some_and(|v| v.val),
                 // Since we resolved the value, it is no longer relative.
-                relative: false,
             };
         }
-        #[expect(deprecated)]
         match de {
-            de::EnvConfigValue::Value(value) => {
-                Self { value: value.val.into(), force: false, relative: false }
+            de::EnvConfigValue::Value(value) => Self { value: value.val.into(), force: false },
+            de::EnvConfigValue::Table { value, force, .. } => {
+                Self { value: value.val.into(), force: force.is_some_and(|v| v.val) }
             }
-            de::EnvConfigValue::Table { value, force, .. } => Self {
-                value: value.val.into(),
-                force: force.is_some_and(|v| v.val),
-                relative: false,
-            },
         }
     }
 }
@@ -896,21 +883,16 @@ impl Serialize for EnvConfigValue {
                 value: Cow<'a, str>,
                 #[serde(skip_serializing_if = "ops::Not::not")]
                 force: bool,
-                #[serde(skip_serializing_if = "ops::Not::not")]
-                relative: bool,
             },
         }
-        #[expect(deprecated)]
         match self {
-            Self { value, force: false, relative: false } => {
+            Self { value, force: false } => {
                 EnvRepr::Value(value.to_string_lossy()).serialize(serializer)
             }
-            Self { value, force, relative, .. } => EnvRepr::Table {
-                value: value.to_string_lossy(),
-                force: *force,
-                relative: *relative,
+            Self { value, force } => {
+                EnvRepr::Table { value: value.to_string_lossy(), force: *force }
+                    .serialize(serializer)
             }
-            .serialize(serializer),
         }
     }
 }
@@ -1504,9 +1486,6 @@ impl TermConfig {
     }
 }
 
-// TODO(semver): Remove in next breaking release.
-#[deprecated(note = "use ProgressConfig instead", since = "0.1.49")]
-pub type TermProgressConfig = ProgressConfig;
 #[derive(Debug, Clone, Default, Serialize)]
 #[serde(rename_all = "kebab-case")]
 #[non_exhaustive]

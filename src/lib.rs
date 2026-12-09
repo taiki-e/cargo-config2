@@ -104,10 +104,6 @@ mod walk;
 
 #[doc(no_inline)]
 pub use self::de::{Color, Frequency, RegistriesProtocol, VersionControlSoftware, When};
-#[expect(deprecated)]
-pub use self::easy::TermProgressConfig;
-#[expect(deprecated)]
-pub use self::walk::{cargo_home_with_cwd, home_dir, rustup_home_with_cwd};
 pub use self::{
     easy::{
         BuildConfig, CargoNewConfig, Config, CredentialProvider, DocConfig, EnvConfigValue, Flags,
