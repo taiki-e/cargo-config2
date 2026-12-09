@@ -12,7 +12,11 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 ## [Unreleased]
 
-- Deprecate `walk::home_dir`. Use `std::env::home_dir` which has been [fixed in Rust 1.85](https://github.com/rust-lang/rust/pull/132515) and [no longer deprecated since Rust 1.87](https://github.com/rust-lang/rust/pull/137327) instead.
+- Add `Config::{cargo_home,rustup_home}`.
+
+- Deprecate `{cargo_home_with_cwd,rustup_home_with_cwd}`. Use more effective `Config::{cargo_home,rustup_home}` which reuses the values passed for loading the configuration instead.
+
+- Deprecate `home_dir`. Use `std::env::home_dir` which has been [fixed in Rust 1.85](https://github.com/rust-lang/rust/pull/132515) and [no longer deprecated since Rust 1.87](https://github.com/rust-lang/rust/pull/137327) instead.
 
 ## [0.1.48] - 2026-12-08
 

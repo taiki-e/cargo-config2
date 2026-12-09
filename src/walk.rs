@@ -51,7 +51,12 @@ pub fn home_dir() -> Option<PathBuf> {
     #[allow(deprecated)]
     std::env::home_dir()
 }
-// using std::env::var_os is fine because this doesn't take env::Snapshot
+// TODO(semver): Remove in next breaking release.
+#[deprecated(
+    note = "use more effective Config::cargo_home which reuses the values passed for loading the configuration instead",
+    since = "0.1.49"
+)]
+// Using std::env::var_os is fine because this doesn't take env::Snapshot.
 #[allow(clippy::disallowed_methods)]
 pub fn cargo_home_with_cwd(cwd: &Path) -> Option<PathBuf> {
     resolve_cargo_home(cwd, std::env::var_os("CARGO_HOME").as_deref())
@@ -66,19 +71,21 @@ pub(crate) fn resolve_cargo_home(cwd: &Path, cargo_home: Option<&OsStr>) -> Opti
         None => Some(std::env::home_dir()?.join(".cargo")),
     }
 }
+// TODO(semver): Remove in next breaking release.
+#[deprecated(
+    note = "use more effective Config::rustup_home which reuses the values passed for loading the configuration instead",
+    since = "0.1.49"
+)]
+// Using std::env::var_os is fine because this doesn't take env::Snapshot.
+#[allow(clippy::disallowed_methods)]
 pub fn rustup_home_with_cwd(cwd: &Path) -> Option<PathBuf> {
+    resolve_rustup_home(cwd, std::env::var_os("RUSTUP_HOME").as_deref())
+}
+pub(crate) fn resolve_rustup_home(cwd: &Path, rustup_home: Option<&OsStr>) -> Option<PathBuf> {
     // Follow the cargo's behavior.
-    // https://github.com/rust-lang/cargo/blob/master/crates/home/src/env.rs#L100
-    // using std::env::var_os is fine because this doesn't take env::Snapshot
-    #[allow(clippy::disallowed_methods)]
-    match std::env::var_os("RUSTUP_HOME").filter(|h| !h.is_empty()).map(PathBuf::from) {
-        Some(home) => {
-            if home.is_absolute() {
-                Some(home)
-            } else {
-                Some(cwd.join(home))
-            }
-        }
+    // https://github.com/rust-lang/cargo/blob/0.100.0/crates/home/src/env.rs#L100
+    match rustup_home.filter(|h| !h.is_empty()) {
+        Some(home) => Some(cwd.join(home)),
         // This is okay even on Windows since Rust 1.85: https://github.com/rust-lang/rust/pull/132515
         #[allow(deprecated)]
         _ => Some(std::env::home_dir()?.join(".rustup")),
@@ -127,6 +134,7 @@ pub struct Walk<'a>(WalkInner<'a, PathBuf>);
 impl<'a> Walk<'a> {
     /// Creates an iterator over Cargo configuration file paths from the given path.
     pub fn new(current_dir: &'a Path) -> Self {
+        #[allow(deprecated)]
         Self::with_cargo_home(current_dir, cargo_home_with_cwd(current_dir))
     }
 

@@ -437,7 +437,7 @@ impl Config {
     // -------------------------------------------------------------------------
     // ResolveContext
 
-    // TODO: cargo_home/caller_env
+    // TODO: caller_env/callee_env
 
     /// Returns the value(s) of the given cfg for the given target.
     ///
@@ -562,6 +562,27 @@ impl Config {
     /// Returns the directory that this config is loaded at.
     pub fn current_dir(&self) -> &Path {
         &self.cx.current_dir
+    }
+
+    /// Returns the storage directory used by Cargo.
+    ///
+    /// See [`home::cargo_home`](https://docs.rs/home/latest/home/fn.cargo_home.html) for details.
+    ///
+    /// If you set the cargo home or `None` by [`ResolveOptions::cargo_home`], this returns it.
+    /// Otherwise, if you set environment variables by [`ResolveOptions::env`], this refers it, otherwise
+    /// this refers environment variables from [`std::env::vars_os`].
+    pub fn cargo_home(&self) -> Option<&Path> {
+        self.cx.cargo_home.as_deref()
+    }
+
+    /// Returns the storage directory used by rustup.
+    ///
+    /// See [`home::rustup_home`](https://docs.rs/home/latest/home/fn.rustup_home.html) for details.
+    ///
+    /// If you set environment variables by [`ResolveOptions::env`], this refers it, otherwise
+    /// this refers environment variables from [`std::env::vars_os`].
+    pub fn rustup_home(&self) -> Option<PathBuf> {
+        crate::walk::resolve_rustup_home(&self.cx.current_dir, self.cx.env.var_os("RUSTUP_HOME"))
     }
 
     // TODO: add override instead?
