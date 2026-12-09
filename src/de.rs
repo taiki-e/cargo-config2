@@ -688,8 +688,7 @@ pub struct HttpConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#httptimeout)
     #[serde(skip_serializing_if = "Option::is_none")]
-    // TODO(semver): Use u64
-    pub timeout: Option<u32>,
+    pub timeout: Option<u64>,
     /// Path to a Certificate Authority (CA) bundle file, used to verify TLS certificates.
     /// If not specified, Cargo attempts to use the system certificates.
     ///
@@ -1293,7 +1292,7 @@ pub struct ProgressConfig {
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termprogresswidth)
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub width: Option<u32>,
+    pub width: Option<usize>,
     /// Report progress to the terminal emulator for display in places like the task bar.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termprogressterm-integration)

@@ -12,6 +12,10 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 ## [Unreleased]
 
+- Change types of the follwing fields to match Cargo:
+  - `HttpConfig::timeout`: from `Option<u32>` to `Option<u64>`
+  - `ProgressConfig::width` from `Option<u32>` to `Option<usize>`
+
 - Changes that only affect the `de` module:
   - Remove `de::Value<>` wrapping from fields with types other than paths, executable names, path templates, and build targets.
 

@@ -56,6 +56,8 @@ macro_rules! merge_non_container {
 merge_non_container!(bool);
 merge_non_container!(i32);
 merge_non_container!(u32);
+merge_non_container!(u64);
+merge_non_container!(usize);
 merge_non_container!(String);
 merge_non_container!(Color);
 merge_non_container!(VersionControlSoftware);

@@ -378,7 +378,7 @@ impl HttpConfig {
         } else if self.timeout.is_none() {
             // Cargo ignores an invalid timeout.
             // https://github.com/rust-lang/cargo/blob/0.100.0/src/util/network/http.rs#L300
-            self.timeout = cx.env_parse::<u32>("HTTP_TIMEOUT").ok().flatten().map(|v| v.val);
+            self.timeout = cx.env_parse::<u64>("HTTP_TIMEOUT").ok().flatten().map(|v| v.val);
         }
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#httpcainfo
         if let Some(cainfo) = cx.env("CARGO_HTTP_CAINFO")? {
