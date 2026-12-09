@@ -1480,8 +1480,8 @@ pub struct TermConfig {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub unicode: Option<bool>,
     #[serde(default)]
-    #[serde(skip_serializing_if = "TermProgressConfig::is_none")]
-    pub progress: TermProgressConfig,
+    #[serde(skip_serializing_if = "ProgressConfig::is_none")]
+    pub progress: ProgressConfig,
 }
 
 impl TermConfig {
@@ -1491,15 +1491,18 @@ impl TermConfig {
         let color = de.color.map(|v| v.val);
         let hyperlinks = de.hyperlinks.map(|v| v.val);
         let unicode = de.unicode.map(|v| v.val);
-        let progress = TermProgressConfig::from_unresolved(de.progress);
+        let progress = ProgressConfig::from_unresolved(de.progress);
         Self { quiet, verbose, color, hyperlinks, unicode, progress }
     }
 }
 
+// TODO(semver): Remove in next breaking release.
+#[deprecated(note = "use ProgressConfig instead", since = "0.1.49")]
+pub type TermProgressConfig = ProgressConfig;
 #[derive(Debug, Clone, Default, Serialize)]
 #[serde(rename_all = "kebab-case")]
 #[non_exhaustive]
-pub struct TermProgressConfig {
+pub struct ProgressConfig {
     /// Controls whether or not progress bar is shown in the terminal.
     ///
     /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#termprogresswhen)
@@ -1517,8 +1520,8 @@ pub struct TermProgressConfig {
     pub term_integration: Option<bool>,
 }
 
-impl TermProgressConfig {
-    fn from_unresolved(de: de::TermProgress) -> Self {
+impl ProgressConfig {
+    fn from_unresolved(de: de::ProgressConfig) -> Self {
         let when = de.when.map(|v| v.val);
         let width = de.width.map(|v| v.val);
         let term_integration = de.term_integration.map(|v| v.val);

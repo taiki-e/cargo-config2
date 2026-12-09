@@ -305,7 +305,7 @@ impl SetPath for crate::de::TermConfig {
         self.progress.set_path(path);
     }
 }
-impl Merge for crate::de::TermProgress {
+impl Merge for crate::de::ProgressConfig {
     fn merge(&mut self, low: Self, force: bool) -> Result<()> {
         Merge::merge(&mut self.when, low.when, force)?;
         Merge::merge(&mut self.width, low.width, force)?;
@@ -313,7 +313,7 @@ impl Merge for crate::de::TermProgress {
         Ok(())
     }
 }
-impl SetPath for crate::de::TermProgress {
+impl SetPath for crate::de::ProgressConfig {
     fn set_path(&mut self, path: &Path) {
         self.when.set_path(path);
         self.width.set_path(path);

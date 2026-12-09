@@ -11,8 +11,8 @@ use crate::{
     de::{
         BuildConfig, CargoNewConfig, Config, CredentialProvider, DocConfig, Flags,
         FutureIncompatReportConfig, GlobalCredentialProviders, HttpConfig, NetConfig, PathAndArgs,
-        RegistriesConfigValue, RegistryConfig, StringList, StringOrArray, TermConfig, TermProgress,
-        split_space_separated,
+        ProgressConfig, RegistriesConfigValue, RegistryConfig, StringList, StringOrArray,
+        TermConfig, split_space_separated,
     },
     error::{Context as _, Error, Result},
     resolve::ResolveContext,
@@ -486,7 +486,7 @@ impl TermConfig {
     }
 }
 
-impl TermProgress {
+impl ProgressConfig {
     fn apply_env(&mut self, cx: &ResolveContext) -> Result<()> {
         // https://doc.rust-lang.org/nightly/cargo/reference/config.html#termprogresswhen
         if let Some(when) = cx.env_parse("CARGO_TERM_PROGRESS_WHEN")? {

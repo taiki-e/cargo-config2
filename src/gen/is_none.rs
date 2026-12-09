@@ -62,7 +62,7 @@ impl crate::easy::TermConfig {
             && self.progress.is_none()
     }
 }
-impl crate::easy::TermProgressConfig {
+impl crate::easy::ProgressConfig {
     pub(crate) fn is_none(&self) -> bool {
         self.when.is_none() && self.width.is_none() && self.term_integration.is_none()
     }
@@ -125,7 +125,7 @@ impl crate::de::TermConfig {
             && self.progress.is_none()
     }
 }
-impl crate::de::TermProgress {
+impl crate::de::ProgressConfig {
     pub(crate) fn is_none(&self) -> bool {
         self.when.is_none() && self.width.is_none() && self.term_integration.is_none()
     }

@@ -39,7 +39,7 @@ fn track_size() {
     write_size::<crate::de::CredentialProvider>(&mut out);
     write_size::<crate::de::CredentialProviderKind>(&mut out);
     write_size::<crate::de::TermConfig>(&mut out);
-    write_size::<crate::de::TermProgress>(&mut out);
+    write_size::<crate::de::ProgressConfig>(&mut out);
     write_size::<crate::de::Color>(&mut out);
     write_size::<crate::de::When>(&mut out);
     write_size::<crate::de::Frequency>(&mut out);
@@ -64,7 +64,7 @@ fn track_size() {
     write_size::<crate::easy::GlobalCredentialProviders>(&mut out);
     write_size::<crate::easy::CredentialProvider>(&mut out);
     write_size::<crate::easy::TermConfig>(&mut out);
-    write_size::<crate::easy::TermProgressConfig>(&mut out);
+    write_size::<crate::easy::ProgressConfig>(&mut out);
     write_size::<crate::easy::Flags>(&mut out);
     write_size::<crate::easy::PathAndArgs>(&mut out);
     write_size::<crate::easy::StringList>(&mut out);
