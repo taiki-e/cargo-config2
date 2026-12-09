@@ -550,7 +550,7 @@ pub struct DocConfig {
     pub browser: Option<PathAndArgs>,
 }
 
-// TODO: hide internal repr, change to struct
+// TODO(semver): hide internal repr, change to struct?
 /// A value of the `[env]` table.
 ///
 /// [Cargo Reference](https://doc.rust-lang.org/nightly/cargo/reference/config.html#env)

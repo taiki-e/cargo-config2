@@ -345,7 +345,7 @@ impl Config {
     /// above) is set.
     /// Also, Unlike [`build_target_for_config`](Self::build_target_for_config)
     /// the target name specified in path is preserved.
-    #[allow(clippy::unnecessary_wraps)] // TODO: change in next breaking release?
+    #[allow(clippy::unnecessary_wraps)] // TODO(semver): change in next breaking release?
     pub fn build_target_for_cli<I: IntoIterator<Item = S>, S: AsRef<str>>(
         &self,
         targets: I,
