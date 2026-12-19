@@ -18,12 +18,12 @@ concurrency:
 
 jobs:
   tidy:
-    uses: taiki-e/github-actions/.github/workflows/tidy.yml@d60460d9e528f301ee0294c6eb37f00be9cca176 # 2026.12.6
+    uses: taiki-e/github-actions/.github/workflows/tidy.yml@d5f44f5388e7b81733e9d2117de735eba19057d0 # 2026.12.19
     permissions:
       security-events: write # for github/codeql-action/*
   codegen:
     needs: tidy
-    uses: taiki-e/github-actions/.github/workflows/gen.yml@d60460d9e528f301ee0294c6eb37f00be9cca176 # 2026.12.6
+    uses: taiki-e/github-actions/.github/workflows/gen.yml@d5f44f5388e7b81733e9d2117de735eba19057d0 # 2026.12.19
     permissions:
       contents: write # for creating branch for pr
       pull-requests: read # for gh pr list
@@ -31,10 +31,9 @@ jobs:
       PR_TOKEN_APP_PRIVATE_KEY: ${{ secrets.PR_TOKEN_APP_PRIVATE_KEY }}
   test:
     needs: tidy
-    uses: taiki-e/github-actions/.github/workflows/rust-test.yml@d60460d9e528f301ee0294c6eb37f00be9cca176 # 2026.12.6
+    uses: taiki-e/github-actions/.github/workflows/rust-test.yml@d5f44f5388e7b81733e9d2117de735eba19057d0 # 2026.12.19
     permissions:
       security-events: write # for github/codeql-action/*
     with:
       test-args: --exclude cargo-config2-internal-codegen
       no-std: false
-      careful: false # TODO: https://github.com/rust-lang/rust/issues/167284
