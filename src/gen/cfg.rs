@@ -44,7 +44,7 @@ pub trait Cfg {
 /// (Rust 1.78+)
 ///
 /// All non-empty values used in builtin targets in 1.8 (where `rustc --print cfg` was added)
-/// to 1.100 are available as variants. To construct other values, use
+/// to 1.101 are available as variants. To construct other values, use
 /// `TargetAbi::from`/`.into()`; to reference them, use `.as_str()` or comparison to `&str`.
 #[derive(Clone)]
 #[non_exhaustive]
@@ -246,7 +246,7 @@ impl fmt::Display for TargetAbi {
 /// `cfg(target_arch == "..")`
 ///
 /// All non-empty values used in builtin targets in 1.8 (where `rustc --print cfg` was added)
-/// to 1.100 are available as variants. To construct other values, use
+/// to 1.101 are available as variants. To construct other values, use
 /// `TargetArch::from`/`.into()`; to reference them, use `.as_str()` or comparison to `&str`.
 #[derive(Clone)]
 #[non_exhaustive]
@@ -475,7 +475,7 @@ impl fmt::Display for TargetArch {
 /// `cfg(target_endian == "..")`
 ///
 /// All non-empty values used in builtin targets in 1.8 (where `rustc --print cfg` was added)
-/// to 1.100 are available as variants. To construct other values, use
+/// to 1.101 are available as variants. To construct other values, use
 /// `TargetEndian::from`/`.into()`; to reference them, use `.as_str()` or comparison to `&str`.
 #[derive(Clone, PartialEq, Eq)]
 #[allow(clippy::exhaustive_enums)]
@@ -590,7 +590,7 @@ impl fmt::Display for TargetEndian {
 /// `cfg(target_env == "..")`
 ///
 /// All non-empty values used in builtin targets in 1.8 (where `rustc --print cfg` was added)
-/// to 1.100 are available as variants. To construct other values, use
+/// to 1.101 are available as variants. To construct other values, use
 /// `TargetEnv::from`/`.into()`; to reference them, use `.as_str()` or comparison to `&str`.
 #[derive(Clone)]
 #[non_exhaustive]
@@ -798,7 +798,7 @@ impl fmt::Display for TargetEnv {
 /// `cfg(target_family == "..")`
 ///
 /// All non-empty values used in builtin targets in 1.8 (where `rustc --print cfg` was added)
-/// to 1.100 are available as variants. To construct other values, use
+/// to 1.101 are available as variants. To construct other values, use
 /// `TargetFamily::from`/`.into()`; to reference them, use `.as_str()` or comparison to `&str`.
 #[derive(Clone)]
 #[non_exhaustive]
@@ -948,7 +948,7 @@ impl fmt::Display for TargetFamily {
 /// (Rust 1.60+)
 ///
 /// All values used in builtin targets in 1.8 (where `rustc --print cfg` was added)
-/// to 1.100 are constructable without allocation. To construct values, use
+/// to 1.101 are constructable without allocation. To construct values, use
 /// `TargetHasAtomic::from`/`.into()`; to reference them, use `.as_str()` or comparison to `&str`.
 #[derive(Clone)]
 pub struct TargetHasAtomic(TargetHasAtomicRepr);
@@ -1205,7 +1205,7 @@ impl fmt::Display for TargetHasAtomic {
 /// `cfg(target_os == "..")`
 ///
 /// All non-empty values used in builtin targets in 1.8 (where `rustc --print cfg` was added)
-/// to 1.100 are available as variants. To construct other values, use
+/// to 1.101 are available as variants. To construct other values, use
 /// `TargetOs::from`/`.into()`; to reference them, use `.as_str()` or comparison to `&str`.
 #[derive(Clone)]
 #[non_exhaustive]
@@ -1227,6 +1227,7 @@ pub enum TargetOs {
     hermit,
     horizon,
     hurd,
+    hyperlight,
     illumos,
     ios,
     l4re,
@@ -1245,6 +1246,7 @@ pub enum TargetOs {
     psp,
     psx,
     qnx,
+    qtee,
     qurt,
     redox,
     rtems,
@@ -1290,6 +1292,7 @@ impl TargetOs {
             Self::hermit => "hermit",
             Self::horizon => "horizon",
             Self::hurd => "hurd",
+            Self::hyperlight => "hyperlight",
             Self::illumos => "illumos",
             Self::ios => "ios",
             Self::l4re => "l4re",
@@ -1308,6 +1311,7 @@ impl TargetOs {
             Self::psp => "psp",
             Self::psx => "psx",
             Self::qnx => "qnx",
+            Self::qtee => "qtee",
             Self::qurt => "qurt",
             Self::redox => "redox",
             Self::rtems => "rtems",
@@ -1433,6 +1437,7 @@ impl FromStr for TargetOs {
             "hermit" => Ok(Self::hermit),
             "horizon" => Ok(Self::horizon),
             "hurd" => Ok(Self::hurd),
+            "hyperlight" => Ok(Self::hyperlight),
             "illumos" => Ok(Self::illumos),
             "ios" => Ok(Self::ios),
             "l4re" => Ok(Self::l4re),
@@ -1451,6 +1456,7 @@ impl FromStr for TargetOs {
             "psp" => Ok(Self::psp),
             "psx" => Ok(Self::psx),
             "qnx" => Ok(Self::qnx),
+            "qtee" => Ok(Self::qtee),
             "qurt" => Ok(Self::qurt),
             "redox" => Ok(Self::redox),
             "rtems" => Ok(Self::rtems),
@@ -1503,7 +1509,7 @@ impl fmt::Display for TargetOs {
 /// `cfg(target_pointer_width == "..")`
 ///
 /// All values used in builtin targets in 1.8 (where `rustc --print cfg` was added)
-/// to 1.100 are constructable without allocation. To construct values, use
+/// to 1.101 are constructable without allocation. To construct values, use
 /// `TargetPointerWidth::from`/`.into()`; to reference them, use `.as_str()` or comparison to `&str`.
 #[derive(Clone)]
 pub struct TargetPointerWidth(TargetPointerWidthRepr);
@@ -1736,7 +1742,7 @@ impl fmt::Display for TargetPointerWidth {
 /// (Rust 1.33+)
 ///
 /// All non-empty values used in builtin targets in 1.8 (where `rustc --print cfg` was added)
-/// to 1.100 are available as variants. To construct other values, use
+/// to 1.101 are available as variants. To construct other values, use
 /// `TargetVendor::from`/`.into()`; to reference them, use `.as_str()` or comparison to `&str`.
 #[derive(Clone)]
 #[non_exhaustive]
